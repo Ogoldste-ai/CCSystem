@@ -25,12 +25,10 @@ Trigger phrase: "Shared_human_approve_of_changes" / "human approve changes"
    For BMC, invoke `local-building-bmc-modules` and follow its checks and
    repository task runner. When present, use the CCSystem checkout's
    `.github\skills\local-building-bmc-modules\SKILL.md` for the current guidance.
-   Its normal incremental build satisfies this step:
-   do not add `ClearArtifacts` up front, delete `.vs`, or invoke the
-   artifact-clearing skill. `ClearArtifacts` belongs only to the build
-   skill's approved `objs.txt` link-failure recovery. Disclose and obtain
-   approval for any configuration-specific extra
-   cleanup, including `A35_Release`. For EC/TPM, use a verified existing
+   Use its normal incremental build. Do not add `ClearArtifacts` up front
+   or for `objs.txt` diagnostics, delete `.vs`, or invoke the artifact-clearing
+   skill. Disclose and obtain approval for any configuration-specific cleanup,
+   including `A35_Release`. For EC/TPM, use a verified existing
    project-specific skill/workflow; if unavailable, stop and explain the gap.
    Never substitute BMC commands. Show the resolved checkout, module,
    configuration, commands and write/delete effects; obtain build approval.
@@ -38,12 +36,13 @@ Trigger phrase: "Shared_human_approve_of_changes" / "human approve changes"
 3. **Build.** Run only the approved workflow. Check its exit status,
    complete summary and expected fresh outputs according to the build skill.
    Inspect post-build Git status for generated changes. On a full pass, report:
-   "Build passed; ready for testing. Runtime tests were not run." For a
-   host-only BMC change that meets the build skill's non-blocking `objs.txt`
-   exception, report the verified host build and the nonzero solution exit,
-   then proceed to code review without claiming full build or runtime readiness.
-   Otherwise, stop on failure or missing evidence. Do not silently retry,
-   expand cleanup, fix unrelated failures, or launch Host.exe, remote jobs or hardware.
+   "Build passed; ready for testing. Runtime tests were not run." If the
+   build skill confirms that missing legacy `objs.txt` is the only cause
+   of a BMC failure, report the actual exit code and any missing or unverified
+   outputs, then proceed to code review without claiming a full build pass
+   or runtime readiness. Stop on other failures or insufficient evidence
+   to classify the result. Do not silently retry, expand cleanup, fix unrelated
+   failures, or launch Host.exe, remote jobs or hardware.
 
 4. **Open human review.** Invoke `shared_review_changes`; follow its repository
    selection and side-by-side diff workflow. Confirm the reviewed repository

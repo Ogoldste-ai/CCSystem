@@ -28,9 +28,8 @@ Moving a whole test into `SharedModules\Shared_*` therefore requires
 systematically replacing **every** dependency on project code with one of
 two mechanisms:
 
-- **Params** (variables/constants) — see the sibling skill
-  `Shared-Module-Host-convert-to-param`. Use for message codes, addresses,
-  buffers, tables, and any other project-owned *data*.
+- **Params** (variables/constants) — use for message codes, addresses,
+  buffers, tables, and other project-owned *data* (see Step A).
 - **Function pointers** (functions/HAL calls) — no prior skill covered this;
   this skill formalizes it. Use for anything that is a project *function
   call* the shared module cannot make directly (HAL driver calls, or any
@@ -94,11 +93,9 @@ shared headers (`Shared_<X>\<X>_Host_SM.h/.cpp` and
 
 ## Step A — Convert params (variables/constants), both sides
 
-Follow `Shared-Module-Host-convert-to-param` exactly, once per project-owned
-data symbol identified in precondition 3, for **each** side independently
-(the Host half and the Core half get their own params on their own
-`Shared<X>TestParams` class — do not try to share one params instance across
-Host and Core, they are different binaries/translation units):
+Apply these steps to each project-owned data symbol identified in
+precondition 3. Host and Core are separate binaries, so each uses its own
+`Shared<X>TestParams` class:
 
 1. Add `static bool setX(...)` / `static T getX()` to the relevant
    `Shared<X>TestParams` class in `<X>_Host_SM.h` or `<X>_Core_SM.h`.
@@ -179,13 +176,13 @@ Because Host and Core are separate binaries with separate shared headers:
 
 1. Do Step A + Step B completely for the **Host** half first
    (`<X>_Host_SM.h/.cpp`, wiring in `HostTests.cpp`/`HostMain`). Build the
-   Host project/solution config and confirm zero errors/warnings.
+   Host project/solution config and check the result as described below.
 2. Do Step A + Step B completely for the **Core** half
    (`<X>_Core_SM.h/.cpp`, wiring in `CoreTests.cpp` +
    `USER_AfterCoreInitialziation()` in `CoreGeneral.cpp`). Build the Core
    project/solution config (ARM/armclang target — check
    `CoreCompilation.props`/the solution's valid configs, e.g.
-   `Release|Win32`, NOT `HostDebug|Win32`) and confirm zero errors/warnings.
+   `Release|Win32`, NOT `HostDebug|Win32`) and check the result as described below.
 3. Update the call sites that used to invoke the old project-local
    function(s) directly (the Host test dispatcher call, and the
    `switch`-case(s) in `USER_Main_Core_Tests()`) to call the new shared
@@ -206,8 +203,10 @@ Because Host and Core are separate binaries with separate shared headers:
     `DEFS_STATUS`) — must be **zero** matches (log-message string literals
     that merely *mention* a name are fine).
 - **Build both**: the Host solution config (e.g. `HostDebug|Win32`) and the
-  Core solution config (ARM target, e.g. `Release|Win32`) — both must show
-  0 warnings, 0 errors.
+  Core solution config (ARM target, e.g. `Release|Win32`). Require zero
+  warnings and errors, apart from the non-blocking legacy `objs.txt`
+  diagnostics for BMC. Use `local-building-bmc-modules` to build BMC and
+  classify those diagnostics. Report any missing or unverified outputs.
 - Confirm (grep) the old project-local function(s) that used to hold this
   test's logic are either deleted or reduced to a thin wrapper, with no
   leftover duplicate logic.

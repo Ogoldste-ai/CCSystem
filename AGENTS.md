@@ -181,3 +181,4 @@ condition applies:
 | `.github\instructions\manual_mode.instructions.md` | The user's message contains "manual mode": teach one command-line step at a time instead of executing. |
 | `.github\instructions\ec_accurev_git.instructions.md` | Working on anything under `ec_accurev_git/`. |
 | `.github\instructions\BMC_booter_sync_how_to_use.instructions.md` | Running or integrating a `nuvoton_tests` UART/run-all scenario with `--booter_sync`. |
+| `.github\instructions\function_design.instructions.md` | Writing or substantially modifying non-trivial code (C/C++, Python, PowerShell): outline helper signatures first, get approval, then implement one helper at a time. |

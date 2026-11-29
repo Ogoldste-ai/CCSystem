@@ -28,7 +28,8 @@ another checkout, fetch, or update the pointer.
 
 ## Audit the platform
 
-1. Start with `README.md` and `.github\copilot-instructions.md`. Inventory
+1. Read the agent submodule's `README.md` and its own repository instructions
+   (`EC_ACCUREV_GIT_AGENTS\.github\copilot-instructions.md`). Inventory
    tracked definitions under `.github`, `EC\.github`, `TPM\.github`, and
    `BMC\.github`; distinguish agents, skills, and prompts. Check what the
    current session can invoke; a tracked definition alone does not prove

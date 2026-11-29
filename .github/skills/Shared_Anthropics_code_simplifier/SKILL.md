@@ -23,7 +23,7 @@ You will analyze recently modified code and apply refinements that:
 2. **Apply Project Standards**: Follow the established coding standards of the repository being edited, including:
 
    - `Docs\CodingStandards.cpp` (in CCSystem: `C:\CCSystem\Docs\CodingStandards.cpp`)
-   - The repository's `.github\copilot-instructions.md`, `AGENTS.md` and matching `.github\instructions\*.instructions.md`
+   - The repository's `AGENTS.md` and matching `.github\instructions\*.instructions.md`
    - Declare structs, classes, enums, defines and variable definitions in `.h` files only
    - No hard-coded numbers; use `#define`s that describe what the value means
    - Document every function, enum, struct, define and struct member in `.h` files

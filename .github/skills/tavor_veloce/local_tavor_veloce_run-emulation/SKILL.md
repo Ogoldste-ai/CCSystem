@@ -8,14 +8,16 @@ description: Use when the user requests "run emulation" or Tavor Veloce startup 
 ## Purpose
 
 Start Veloce once in the **exact persistent tmux/CSH pane** prepared by
-`local_tavor_veloce_source-environment`. Stop at a fresh numbered VSIM input prompt. This means
-**CLI ready**, not boot complete, firmware success, or debug access granted.
+`local_tavor_veloce_source-environment`. A fresh numbered VSIM input prompt
+means **CLI ready**, not boot complete, firmware success, or debug access
+granted. Leave that pane untouched. Start a separately confirmed OpenOCD
+target in a second terminal on the same host and in the same emulation directory.
 
 Trigger phrase: "run emulation"
 
 ## Assistant workflow
 
-### 1. Restore first; existing launches are inspection-only
+### 1. Restore first; existing simulator panes are inspection-only
 
 Read `..\AGENTS.md` before acting, including after context loss. Load this
 session's single `.copilot\state\tavor_veloce\<session-id>\progress.json`.
@@ -32,7 +34,7 @@ nonce and dispatch state even when upstream readiness is invalidated.
 
 | Saved/live condition | Action |
 |---|---|
-| Current fresh VSIM prompt and unchanged owned identity | Revalidate twice read-only; report already CLI ready; send nothing |
+| Current fresh VSIM prompt and unchanged owned identity | Revalidate twice read-only; send nothing to that pane. Only an explicitly requested OpenOCD follow-on may use a separate terminal. |
 | Busy, startup in progress, uncertain dispatch, stale prompt, missing boundary | Inspect/report only; no CSH probes or automatic retry |
 | Pane gone/replaced, returned shell, launch failure, timeout | Save failure/unknown result; preserve diagnostics and remote process |
 | No attempt, no retained attempt, new launch explicitly requested | Validate prerequisites below |
@@ -41,14 +43,19 @@ Saved success is historical. A retained invalidated attempt may be reported
 as an observed old CLI, never as readiness for new host/build selections.
 Resolving an old attempt or authorizing another launch is an explicit user
 decision; it is not automatic cleanup, re-source, restart, or interrupt.
+Check any saved OpenOCD attempt read-only too. An existing or uncertain
+OpenOCD dispatch is not permission to create another terminal or start it again.
 
 ### 2. Verify prerequisites for a new attempt
 
-Require freshly verified connection and `local_tavor_veloce_active-emulation` context and a
-successful `local_tavor_veloce_source-environment` in that **same** private tmux pane. If missing,
-invoke the prerequisite only after the inspection gate above. Do not source
-implicitly in the launch command, create a replacement pane, use `run-shell`,
-or run make in a new SSH shell.
+Require freshly verified connection and `local_tavor_veloce_active-emulation`
+context. Follow the run-lock check and approved removal procedure in
+`..\AGENTS.md` before preparing a pane for a new launch.
+
+Require a successful `local_tavor_veloce_source-environment` in that **same**
+private tmux pane. If missing, invoke it only after the inspection and lock
+checks above. Do not source implicitly in the launch command, create a
+replacement pane, use `run-shell`, or run make in a new SSH shell.
 
 Follow local_tavor_veloce_source-environment's live resume checks: compare alias/remote user,
 canonical build/emulation paths, socket/session name, session ID/creation time,
@@ -80,121 +87,41 @@ explicitly in POSIX `sh -c`; the login shell may be CSH. Quote every argument
 as data (POSIX single-quote, embedded apostrophe `'\''`); prevent PowerShell
 from expanding remote `$` expressions.
 
-### 3. Show JTAG options, ask for a choice, then calculate STRAPS
+### 3. Read the bundled strap list and ask for a choice
 
-Before presets, inspect the selected build's makefiles/launch scripts
-**read-only** to establish how `STRAPS` maps to the pins and which revision
-it implements. Record evidence/path or explicit user confirmation of the
-proposed mapping. If unverified, explain the numbering conflict below and
-ask for confirmation of `(debug << 12) | (boot << 8)`; alternatively accept
-an explicitly selected raw value without claiming verified hardware semantics.
-Do not silently treat either user examples or the latest spec as build proof.
+Read [straps-list.md](straps-list.md) for the JTAG and boot choices and example
+complete values. It is the user's reference, not evidence that a specific
+build implements every setting. Inspect that build's makefiles and launch
+scripts **read-only** for the `STRAPS` mapping and revision. Record the
+evidence or the user's explicit confirmation of the field layout before
+composing a value. Alternatively, the user can supply a complete raw value
+without claiming the mapping is verified.
 
-**FACT FROM SPEC:** `NPCM9mnx_AS_Rev.0.77_A1`, Table 3, pp.51–52
-(chunk `39076916595cabe11a8033e0d800941c`) defines 17 straps, boot [11:8],
-debug [16:12]. Section 6.4.1/Table 57, pp.800–801
-(chunk `a0715a415bf915feb7aad5882774da39`, continuation
-`c26b25af5454ad08309e21a8e36ad607`) calls the debug field STRAP0–4 /
-DBGSTRAP0–4. This numbering ambiguity remains unresolved until build
-verification/explicit confirmation. Labels below are spec labels only,
-not inferred firmware, lifecycle, security-bypass, or processor-enable behavior.
+Use `ask_user` to show the compatible values from the reference, with their
+JS1/JS2 and boot labels. Let the user pick a complete value, choose supported
+JTAG and boot fields separately, or enter a full hexadecimal value. Save each
+choice before the next question or operation. Don't infer a default or treat
+an unshifted JTAG or boot field as a complete strap value.
 
-For the chooser, **Display both JTAG tables** below before asking which
-combination the user wants. Use `ask_user` with the five-bit value and JS1/JS2
-connections for each selectable option. Save the explicit choice immediately;
-do not infer it from an example. Mark "current selection" only when this
-session's saved progress actually contains that user choice.
+- Use the low byte approved for this build; the reference examples assume
+  `0x00`. If composing from separate fields, use
+  `(JTAG << 12) | (BOOT << 8) | low_byte`.
+- Omit reserved values, "Other values", and unsupported or unverified
+  routes from the presets. Verify build support for CLTAP/star routes;
+  they're unavailable on Tavor-Z1. Don't label `0x06` with a definitive
+  JS2 route without build evidence resolving the ambiguity in the reference.
+- For custom values, show the decoded fields and stop on unsupported settings.
+  Warn about reserved or undefined bits and require an explicitly
+  build-approved value before using them. Don't use a strap to override
+  lifecycle or debug-access controls. The reference does not establish
+  a mapping from JS1/JS2 to tool port numbers or prove debug access.
 
-Then show the separate boot/recovery table and use `ask_user` for that field.
-Save it before calculating the full value. Neither field is fixed or silently
-selected. Preserve the custom full-hexadecimal input alternative.
-
-`LCC` means **Life Cycle Controller** / LCC-TAPC; Caliptra Core is Cal-TAPC
-and MCU is MCU-TAPC.
-
-#### Pair configurations
-
-| Debug bits / value | JS1 routing | JS2 routing |
-|---|---|---|
-| 01010 / 0a | MCU | A35 |
-| 01001 / 09 | MCU | M7 |
-| 00101 / 05 | A35 | M7 |
-| 10010 / 12 | Caliptra Core | A35 |
-| 10001 / 11 | Caliptra Core | M7 |
-| 01000 / 08 | MCU | Caliptra Core |
-| 00010 / 02 | LCC | A35 |
-| 00001 / 01 | LCC | M7 |
-| 00100 / 04 | LCC | Caliptra Core |
-| 00011 / 03 | LCC | MCU |
-
-#### Star and daisy-chain configurations
-
-For star options, JS1 accesses the listed controllers through CLTAP.
-
-| Debug bits / value | JS1 routing | JS2 routing |
-|---|---|---|
-| 01111 / 0f | Full-star: all five via CLTAP | Unused |
-| 11110 / 1e | Star: all except A35 via CLTAP | A35 |
-| 11101 / 1d | Star: all except M7 via CLTAP | M7 |
-| 11100 / 1c | Star: all except Caliptra Core via CLTAP | Caliptra Core |
-| 11011 / 1b | Star: all except MCU via CLTAP | MCU |
-| 11010 / 1a | Star: all except LCC via CLTAP | LCC |
-| 00110 / 06 | Daisy chain: M7 → Caliptra Core → MCU → A35 | LCC |
-| 00000 / 00 | Daisy chain: A35 → M7 → Caliptra Core → MCU → LCC | Unused |
-| Other values | No TAP selected | No TAP selected |
-
-"Other values" is a category, not a literal input. For an explicit no-TAP
-choice use `11111` / `1f`, documented as debug disabled by Table 3 and covered
-by Table 57's "None"; do not select an arbitrary undefined encoding.
-
-All ten fallback pairs, six star variants and both daisy chains are listed.
-**CLTAP configurations are not implemented on Tavor-Z1**; show all six star
-rows as unavailable there, not as selectable presets. With unknown revision
-do not offer them as compatible:
-establish a supported non-Z1 revision first, or stop. Table 57 labels other
-vectors "None" (TAP inputs including TRSTn driven 0); do not invent additional
-named presets. Debug routing is not a core-enable mask, and does not prove
-access to target logic. No debug-unlock procedure is authorized.
-
-| Boot [11:8] / value | Table 3 label |
-|---|---|
-| 1111 / f | Normal SPI boot, no recovery, continue |
-| 1110 / e | SPI boot with `MCI_BOOT_SEQ_BRKPOINT` |
-| 1011 / b | I3C boot, continue |
-| 1010 / a | I3C boot with `MCI_BOOT_SEQ_BRKPOINT` |
-| 1101 / d | LAN boot, continue |
-| 1100 / c | LAN boot with `MCI_BOOT_SEQ_BRKPOINT` |
-| 0001 / 1 | USB boot, continue |
-| 0000 / 0 | USB boot with `MCI_BOOT_SEQ_BRKPOINT` |
-| 0101 / 5 | "LLC Bypass and Jump to Flash" |
-| 0100 / 4 | "LCC Bypass, Normal MCU ROM Execution" |
-| 0011 / 3 | "Normal LLC and Jump to flash" |
-
-Other boot values (2, 6, 7, 8, 9) are reserved and should not be used;
-never offer them as presets. Preserve the draft's **LLC/LCC** wording and
-its unresolved cross-reference. These labels do not establish firmware
-behavior or any security bypass.
-
-**USER-CONFIRMED WORKFLOW SETTING:** keep chooser low byte `[7:0]=0x00`;
-this is not a verified hardware default. Show it explicitly. Nonzero
-low bytes require custom input, with warnings about reserved low bits:
-Table 3 labels 0–6 reserved (with notes), and bit 7 selects debug serial
-routing. Do not extrapolate those notes into supported features.
-
-**OPEN QUESTION:** selected build mapping/revision until checked as above.
-Save each user choice immediately, before the next question or operation.
-
-The following local Python example is the actual validation/composition
-recipe, not a remote helper. Hex input is a complete string, no trimming,
-signs, shell syntax, separators or repeated prefix. Range is `0..0x1ffff`;
-leading zeroes are allowed. Show decoded fields for custom values too.
+Normalize the complete hexadecimal string to `0x` plus five lowercase hex
+digits. Permit one optional prefix and no spaces, signs or shell syntax.
+Range: `0..0x1ffff`. Use the following validation locally, not in the pane:
 
 ```python
 import re
-
-BOOT_VALUES = {0, 1, 3, 4, 5, 10, 11, 12, 13, 14, 15}
-STAR_VALUES = {15, 26, 27, 28, 29, 30}
-DEBUG_VALUES = {0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 17, 18, 31} | STAR_VALUES
 
 def normalize_straps(raw):
     if not isinstance(raw, str) or not re.fullmatch(r"(?:0[xX])?[0-9a-fA-F]+", raw):
@@ -204,49 +131,12 @@ def normalize_straps(raw):
     if len(digits) > 5 or int(digits, 16) > 0x1ffff:
         raise ValueError("STRAPS must fit 17 bits")
     return f"0x{int(digits, 16):05x}"
-
-def preset_straps(debug, boot, mapping, revision):
-    if mapping not in ("verified", "confirmed"):
-        raise ValueError("verify build mapping or obtain explicit confirmation")
-    if type(debug) is not int or debug not in DEBUG_VALUES:
-        raise ValueError("not a listed debug preset")
-    if type(boot) is not int or boot not in BOOT_VALUES:
-        raise ValueError("reserved boot setting is not a preset")
-    if debug in STAR_VALUES and revision not in ("non-Z1-supported", "A1"):
-        raise ValueError("CLTAP requires verified supported non-Z1 revision")
-    return normalize_straps(f"{(debug << 12) | (boot << 8):x}")
-
-def custom_straps(raw, reserved_ack, z1, compatibility_ack=False, revision_known=False):
-    value = normalize_straps(raw)
-    bits = int(value, 16)
-    debug, boot, low = bits >> 12, (bits >> 8) & 15, bits & 255
-    if z1 and debug in STAR_VALUES:
-        raise ValueError("CLTAP unsupported on Tavor-Z1")
-    if debug in STAR_VALUES and not revision_known and not compatibility_ack:
-        raise ValueError("explicit acknowledgement of unknown CLTAP compatibility required")
-    if (boot not in BOOT_VALUES or debug not in DEBUG_VALUES or low & 0x7f) and not reserved_ack:
-        raise ValueError("warn about reserved/undefined settings; explicit acknowledgement required")
-    return value
 ```
 
-`A1` in the example means **verified build support**, not the PDF's title.
-For raw star vectors with unknown revision, explain compatibility is unknown
-and require explicit acknowledgement of that uncertainty; never imply support.
-`reserved_ack` and `compatibility_ack` are recorded user acknowledgements,
-not inferred consent. Pass `revision_known=False` when build revision is
-unknown; `z1` must reflect verified build evidence, not the spec title.
-
-After both choices, calculate `(jtag_value << 12) | (boot_value << 8) | 0x00`
-and normalize the result to one `0x` prefix and five hexadecimal digits.
-Display the chosen labels, five-bit JTAG value, boot/low fields and calculated
-full value, then construct the exact command using that result:
-`make cli_run STRAPS=<calculated-0x-prefixed-value> BACKUP=0`.
-Never treat an example value as the user's selection.
-
-Examples only, with normal SPI boot (`boot_value=0xf`) and low byte 0x00:
-`01010` (MCU+A35) → `0x0af00`; `01001` (MCU+M7) → `0x09f00`;
-`00101` (A35+M7) → `0x05f00`. A different boot choice changes the full value.
-**Require explicit final-command confirmation before any launch send/Enter.**
+Show the selected JTAG, boot, and low-byte fields and the resolved command:
+`make cli_run STRAPS=<normalized-value> BACKUP=0`. Require explicit confirmation
+before staging or sending it. Run `make` from the prepared **CSH prompt**.
+Never type it at `VSIM n>`; that prompt is the result to verify.
 
 ### 4. Stage once, dispatch once, observe with a deadline
 
@@ -401,7 +291,50 @@ uses only bounded read-only inspection, never a new 600-second launch budget.
 Confirmed fresh fatal startup output is failure; ambiguous warnings remain
 unverified. All non-success paths preserve the remote process untouched.
 
-### 5. Checkpoint and report
+### 5. Start OpenOCD in a separate terminal
+
+Proceed only after a fresh, verified `VSIM n>` in the current run's original
+pane. A retired or unverified launch cannot be used. On an already-ready
+resume, this follow-on needs an explicit request; never relaunch Veloce.
+If the user declines OpenOCD, report CLI readiness alone.
+
+1. Read the selected build's `../scripts/open_ocd.csh` and ask the user to
+   choose a supported argument using `ask_user`: `mcu`, `cc`, `lcc`, `m7`,
+   `mcu_tap`, or `cc_tap`. Validate against that list; no default or arbitrary
+   shell input. Save the choice before checking its configuration **read-only**.
+   Verify that the build and selected straps support the target, access is
+   authorized, and no conflicting OpenOCD instance is active. If compatibility
+   or startup side effects are unknown, stop before dispatch. Show
+   `../scripts/open_ocd.csh <selected-target>` with the actual argument, host,
+   and working directory, and obtain explicit confirmation before creating
+   the second terminal.
+2. On the same verified SSH alias/account, create a **new private tmux
+   socket/session and CSH pane** in the exact canonical `emu_*` directory.
+   Use the source skill's terminal-creation and marked-source recipes with
+   a new name and nonce. Save the intended name before creation and the
+   verified terminal identity before input. In the new pane run
+   `source ../scripts/local_env`; verify status, tools, root, and directory
+   with those same checks. Do not invoke the source skill as a new primary
+   preparation or change its checkpoint. On failure, leave both terminals
+   untouched and report that OpenOCD wasn't started.
+3. Revalidate the original prompt **read-only** and recheck the new pane's
+   idle CSH identity and client ownership immediately before dispatch.
+   Record `attempted` before the single literal command and separate Enter.
+   Record `sent` on acknowledgement or `uncertain` on partial delivery or
+   timeout. This is the final command in that pane. Require fresh startup
+   evidence for that target in the new terminal; acknowledgement alone is
+   not startup. Use bounded read-only observation and report verified,
+   failed, or unknown. No simulator input, debugger commands, access
+   overrides, or automatic retries. If creation or dispatch is uncertain,
+   inspect only the recorded identity; do not create a replacement.
+4. On a new dispatch, once the second terminal is verified and no further
+   input is needed, try once to open a separate Windows Terminal window
+   with read-only `tmux attach -r`, if available. Always print its exact
+   read-only attach command if the terminal identity is verified. On resume,
+   print it without opening another window. Viewer failure is not an
+   OpenOCD failure.
+
+### 6. Checkpoint and report
 
 `skills["local_tavor_veloce_run-emulation"]` in the session's `progress.json` uses the existing
 skill envelope. Follow the shared whole-file atomic save rule, preserving
@@ -416,6 +349,12 @@ relative to this entry.
 - `verification`: exact source/terminal identity, attempt nonce, dispatch
   state, dispatch UTC time, last observation time, observed prompt/number,
   `verified_at`, and `retired_attempts`. No raw transcript or environment.
+- Save the OpenOCD choice and explicit approval under `selection.openocd`
+  and its planned name, independent terminal identity and source result,
+  dispatch state, viewer attempt, and startup outcome under
+  `verification.openocd`. Bind both to the current launch identity and nonce.
+  Preserve the OpenOCD record with that launch under `retired_attempts` when
+  invalidating it. Don't overwrite `vsim_ready` to represent an OpenOCD result.
 - Save after every choice, before any remote operation that can send input,
   after each dispatch transition, and on every outcome. A clean initialization
   is `not_started`, all unknown selections/verification null; BACKUP=0 is a
@@ -427,8 +366,9 @@ relative to this entry.
   possibly live emulator, including on repeated invalidations.
 
 Report selected straps/command, host/build/emulation, exact pane identity,
-CLI-ready observation or honest failure/uncertainty, and checkpoint path.
-At readiness **send nothing else**, not even Enter or a CSH verification probe.
+CLI-ready observation or honest failure/uncertainty, separate OpenOCD outcome,
+and checkpoint path. At readiness **send nothing else to the simulator
+pane**, not even Enter or a CSH verification probe.
 
 ### Required terminal handoff
 
@@ -448,8 +388,9 @@ identity determines the target, never another session with a familiar name.
 Say **read-only** and include: detach without stopping emulation by pressing
 **Ctrl+B**, releasing, then **D**. If the original session is gone/replaced,
 report that honestly, not a working attach command copied from history.
-Printing the command is not permission for the assistant to attach, send
-input, or change tmux settings. CLI ready remains distinct from boot complete.
+Printing the simulator attach command does not authorize the assistant to
+attach to that session, send input, or change its tmux settings. CLI ready
+remains distinct from boot complete.
 
 ## Manual workflow
 
@@ -553,8 +494,8 @@ not trigger a resend. Poll only the read-only inspection recipe afterward.
 ## Notes / approval
 
 Creating/testing this instruction-only skill is **not** permission to SSH,
-source the real environment or run real Veloce. Execution requires the user
-to invoke this step and confirm the selected final command. Do not change
+source the real environment, run Veloce, or start OpenOCD. Execution requires
+the user to invoke this step and confirm each selected command. Do not change
 Xwave, open Visualizer, enter a VSIM command, interrupt, clean up or retry a
 remote process automatically. A stable rendered prompt plus foreground
 evidence is an operational heuristic, not cryptographic proof: deliberately

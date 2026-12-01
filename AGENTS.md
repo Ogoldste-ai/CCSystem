@@ -37,6 +37,8 @@ repo that matches its purpose:
                     weekly-mail/  (weekly WW status mail drafter)
                     hebrew-pdf-text-edit/  (edit text inside Hebrew PDFs)
                     local-building-bmc-modules/  (bounded BMC builds and incremental-cache recovery)
+                    local-running-bmc-module-test/  (clean, build, list tests, run one test by index)
+                    local-nuvo-win2-bmc-test/  (same as above, on nuvo-win2 over SSH)
                     _group-template/  (template for bundling many skills into
                                        one plugin; see its README)
                     tavor_veloce/

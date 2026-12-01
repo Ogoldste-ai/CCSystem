@@ -9,7 +9,7 @@ Trigger phrase: "build BMC on nuvo-win2"
 
 ## Purpose
 
-Use the existing Windows checkout at `C:\tmp\<remote-user>\ec_accurev_git`
+Use the existing Windows checkout at `C:\tmp\<remote-user>\CCSystem\ec_accurev_git`
 and its `BMC\.vscode\BmcModuleTask.ps1`, the same entry point as the VS Code
 BMC build task. It loads `BmcModuleUtilities.ps1` itself. Do not copy or
 replace either script, invoke the helper or MSBuild directly, run `Host.exe`,
@@ -26,14 +26,21 @@ or start hardware tests or an emulator.
    solution, and the targets selected by the requested `Win32` configuration.
    `Release`, `A35_Release`, `M7_Release`, `MCU_Release`, and `CPTRA_Release`
    are supported only where the solution defines them. Check for a competing
-   build or a running Host from that module before acting.
+   build or a running Host from that module before acting. Record the selected
+   outputs' sizes and modification times, or note that they are missing.
 2. **Build incrementally by default.** Show the exact remote command. Run
    `BmcModuleTask.ps1 -Action BuildModuleConfiguration` for the confirmed
    module and configuration with `-WorkspaceFolder` set to the absolute
    remote `BMC` path. Use `powershell.exe -NoProfile -NonInteractive -File`
    and the absolute script path rather than relying on `cd &&` in the
-   remote default shell. Use short read-only SSH calls for checks instead
-   of wrapping the build in a large encoded command.
+   remote default shell. Split preflight checks into short, read-only SSH
+   calls rather than combining them into a large `-EncodedCommand`.
+
+   If the build reports a missing MSVC toolset, check all Visual Studio
+   installations, not just `vswhere -latest`. The task can select MSBuild 18
+   while a separate Visual Studio 2022 installation provides `v143`. Seeing
+   only `v145` in the newest installation is not a reason to block the
+   build or retarget the projects.
 3. **Clean only with explicit approval.** For clean-and-build, read
    `Clear-ModuleArtifacts` in the remote helper and show the exact existing
    paths and commands before asking for deletion approval. The task covers
@@ -94,25 +101,32 @@ logs=$(mktemp -d) || exit 1
 rc=0
 ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
   -o ServerAliveInterval=15 -o ServerAliveCountMax=2 nuvo-win2 -- \
-  'powershell.exe -NoProfile -NonInteractive -File C:\tmp\REMOTE_USER\ec_accurev_git\BMC\.vscode\BmcModuleTask.ps1 -Action BuildModuleConfiguration -WorkspaceFolder C:\tmp\REMOTE_USER\ec_accurev_git\BMC -Module Booter -Configuration Release' \
+  'powershell.exe -NoProfile -NonInteractive -File C:\tmp\REMOTE_USER\CCSystem\ec_accurev_git\BMC\.vscode\BmcModuleTask.ps1 -Action BuildModuleConfiguration -WorkspaceFolder C:\tmp\REMOTE_USER\CCSystem\ec_accurev_git\BMC -Module BMC_template -Configuration M7_Release' \
   >"$logs/build.stdout.txt" 2>"$logs/build.stderr.txt" || rc=$?
 printf '%s\n' "$rc" >"$logs/build.exit.txt"
 printf 'SSH exit=%s; logs=%s\n' "$rc" "$logs"
 ```
 
-Runs the existing Booter `Release|Win32` task once, saves both streams in a
-new log directory, and records the SSH exit status.
+Runs the existing `BMC_template` `M7_Release|Win32` task once, saves both
+streams in a new log directory, and records the SSH exit status. Verify both
+outputs under `BMC\Modules\BMC_template`:
 
-For an approved clean-and-build only, run the following **before** the build.
-Save its streams and exit code separately and verify that the approved paths
-are gone before running the build command above.
+- `core_m7\Release\core_m7.bin` (`core_m7`: `Release|Win32`).
+- `host\Debug\Host.exe` (`host`: `M7_DEBUG_SVB|Win32`). Other configurations
+  write to the same path; an existing executable alone does not prove it
+  was built for M7.
+
+For an approved clean-and-build only, run the following **before** the build
+for the same module. Save its streams and exit code separately and verify
+that the approved paths are gone before running the build command above.
 
 ```bash
 ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 nuvo-win2 -- \
-  'powershell.exe -NoProfile -NonInteractive -File C:\tmp\REMOTE_USER\ec_accurev_git\BMC\.vscode\BmcModuleTask.ps1 -Action ClearArtifacts -WorkspaceFolder C:\tmp\REMOTE_USER\ec_accurev_git\BMC -Module Booter'
+  'powershell.exe -NoProfile -NonInteractive -File C:\tmp\REMOTE_USER\CCSystem\ec_accurev_git\BMC\.vscode\BmcModuleTask.ps1 -Action ClearArtifacts -WorkspaceFolder C:\tmp\REMOTE_USER\CCSystem\ec_accurev_git\BMC -Module BMC_template'
 ```
 
-Clears the reviewed Booter outputs without deleting `.vs` or starting a build.
+Clears the reviewed module-wide artifacts, not just the M7 outputs, without
+deleting `.vs` or starting a build.
 
 ## Notes / approval
 

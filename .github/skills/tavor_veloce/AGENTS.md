@@ -4,6 +4,38 @@ This rule applies to every current and future skill in this group. Each
 `SKILL.md` must explicitly tell its reader to load this file (`..\AGENTS.md`
 relative to the skill directory) before acting, including after context loss.
 
+## Normal run
+
+For a full group run, connect, select the build and emulation, review Xwave
+manually, source the environment, confirm and launch once, then verify the
+VSIM prompt. OpenOCD is opt-in.
+
+Use the documented command recipes directly. Batch read-only checks that
+use the same host and paths. Carry verified choices forward and repeat
+only the checks required by the next step. Reuse the same SSH and
+checkpoint logic; do not generate a new wrapper for each step.
+
+For a new launch, check `veloce.med/.runLockForMultipleComodelApp` read-only
+while verifying the canonical emulation directory. If present, report its
+SSH alias and full path before creating a pane. Leave it untouched and stop
+if a run might be active or starting, a saved dispatch is unresolved, or the
+user hasn't approved removal of that exact lock and confirmed exclusive use.
+
+With that approval, save the host, path, approval time and exclusive-use
+confirmation under run-emulation's `selection.run_lock_removal`. Revalidate
+the SSH account and canonical emulation directory. Show and run
+`rm -- veloce.med/.runLockForMultipleComodelApp` once over bounded SSH from
+that directory, only if `veloce.med` is a real directory there and the lock
+is a regular file, not a symlink. Skip `rm` if the lock is already absent.
+Save the attempt before sending it and the checked outcome under
+`verification.run_lock_removal`. Stop if removal or absence cannot be verified,
+or if the lock reappears. Do not retry automatically. Approval to remove one
+lock is not approval for another run or for the launch command.
+
+Keep the existing pane-ownership checks, atomic checkpoint saves, and
+explicit launch confirmation. If the normal path is blocked, report the
+blocker instead of improvising. Use documented recovery only with approval.
+
 ## Location and ownership
 
 - Use the task workspace's repository root, not the skill installation folder.
@@ -230,7 +262,8 @@ are migration inputs only, never active write targets:
    checkpoint, copy the old terminal/source context and any launch nonce,
    dispatch state and timestamps into `skills["local_tavor_veloce_run-emulation"]` under
    `verification.retired_attempts` (append; preserve older entries), and report
-   their identities. Preserve source ownership there even if no launch has yet
+   their identities. Include any separate OpenOCD terminal identity and
+   dispatch record. Preserve source ownership there even if no launch has yet
    been recorded. Clear current launch readiness/selection, not this diagnostic
    history. If preservation fails, stop before changing upstream choices.
    Repeated invalidation must never erase the only identity of a possibly

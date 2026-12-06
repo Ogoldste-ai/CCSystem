@@ -1,283 +1,278 @@
 ---
 name: weekly-mail
-description: Draft the weekly "Weekly - WW<n>" status mail as a reply-all on last week's thread, gathering the week's work from git commits, sent mail, calendar, GitLab merge requests and Teams. Use when asked to write, prepare or draft the weekly report/status mail.
+description: Use when the user asks to write, prepare, or draft the weekly WW status report, or when the Wednesday weekly-mail task runs.
 ---
 
 # Weekly Mail
 
-Builds the user's Wednesday status mail and leaves it **as a draft** in Outlook.
-
-The mail is always a **reply-all on the previous week's thread** with the work
-week number incremented, so the whole series stays in one conversation.
+Prepare the Wednesday status report for **Ben Issacharov and Ronen Boazi**,
+using Merav Mazor's SWQA structure and the user's current work evidence.
+Leave it **in Outlook Drafts for review, never sent**.
 
 ## Hard rules
 
-1. **Never send.** Always call `reply_to_message(..., send=False)`. This mail
-   goes to a wide distribution; an unreviewed send cannot be recalled.
-2. **Never invent work.** Every line must trace to a gathered artefact — a
-   commit, a mail, a meeting, an MR. If a source is empty, say so rather than
-   filling the gap.
-3. **Show the full drafted body in chat** before creating the draft, so the
-   user can correct it.
+1. **Draft only.** Use `reply_to_message(send=False)` or `create_draft`;
+   never call a send tool. This also applies to unattended scheduled runs.
+2. **Only Ben and Ronen in To; no CC/BCC.** Resolve their full names with
+   `search_contacts`; never inherit a distribution list. Confirm both exact
+   identities before saving. A missing or ambiguous identity is an operational
+   error, not permission to guess a recipient.
+3. **Evidence, not invention.** Infer progress conservatively from gathered
+   artifacts. Do not ask routine progress questions, invent percentages, or
+   treat an old report as evidence of work this week.
+4. **No previous sent weekly is required.** Reuse an existing weekly thread
+   when available; otherwise create a new HTML draft. Missing or stale sent
+   history never blocks drafting or determines the current WW number.
+5. **Preview before save.** Show the entire proposed body in chat. In a
+   scheduled/headless run, print it to the captured output and continue:
+   user review happens later in Outlook, not through an interactive prompt.
 
-## Step 1 - find the previous weekly mail
+## Step 1 - establish the week and reference
 
-```
-search_messages(query="Weekly - WW", folder="Sent Items", days=30, limit=10)
-```
+Use the **current local ISO calendar week** for `Weekly - WW<n>`, including
+the ISO week-year when calculating year-boundary lookups. Report the last
+seven days, with explicit start/end dates. Do not increment a previous mail's
+WW number. Preserve an existing weekly's subject suffix style when relevant
+(for example `- Booter`), without copying stale dates.
 
-Take the **most recent** hit. Keep its `entry_id` — it is the reply target.
-Call `get_message(entry_id)` to read the body for relevant work areas, tone
-and length. Use the formatting in step 4, even if the previous weekly uses
-the older three-level plain-text outline.
+Find mail from **Merav Mazor** with subject pattern
+`System & Validation weekly WW<n>Y<yy> Report`:
 
-The approved format reference is the sent mail to Ben titled
-`MonthReview - WW38, WW39, WW40, WW43 - Booter` (October 20, 2026).
-It supplies the layout and status colors only: do not use it as the weekly
-reply target, copy its reporting period, or change the weekly recipients.
+1. Look for the preceding ISO week's report.
+2. If absent, use the report from **two ISO weeks ago** and flag its
+   reporting week, sent date, and age in the preview and completion summary.
+3. If both are missing, still compose from the other evidence, with a clear
+   missing-reference note. Do not silently use an even older report.
 
-If nothing is found, widen to `days=90`. If still nothing, stop and ask the
-user for the subject of the last weekly rather than guessing a WW number.
+The verified location is `Inbox/Weekly` and sender is
+`Merav.Mazor@nuvoton.com`. Discover folders if that location has changed.
+Use bounded received-date searches, but select by **subject week/year and
+sender**, not received date alone; reports may arrive late. Start with a
+30-day search, widen only when investigating delayed mail. Use
+`list_messages_page` with unchanged filters and `next_offset` until complete;
+an empty scan page does not prove a report is absent.
 
-## Step 2 - work out the new WW number
+Read only the chosen report with `get_message`, continuing with
+`body_next_offset` when truncated. Within its current, unquoted content,
+locate **Detailed Activities -> BMC -> SWQA**. Ignore Executive Summary,
+Key Achievements, Embedded Controller SWQA, and quoted older reports.
+Extract the SWQA subtree through its final topic, stopping before the next
+peer section; retain its semantic heading/bullet hierarchy.
 
-Parse `WW\s*(\d{1,2})` from the previous subject and add 1.
+Plain-text Outlook bodies may flatten some indentation. Use the complete
+section and surrounding boundaries to interpret nesting, not bullet glyphs
+alone. If the section/boundary is unavailable or ambiguous, flag that and
+produce an evidence-only draft instead of importing another area's text.
 
-- `WW52` or `WW53` rolls to `WW01`.
-- Preserve the original zero padding (`WW09` → `WW10`).
-- Preserve any suffix the user habitually appends (dates, a name, a project
-  tag) — re-derive it for the new week rather than copying it verbatim.
+## Step 2 - gather the week's work
 
-**Staleness guard.** Compare the previous weekly's sent date to today. If it
-is more than ~10 days old, one or more weeks were skipped, so a blind `+1`
-produces the wrong number. **Stop and ask the user** which WW to use.
+Gather the following sources in parallel, scoped to the seven-day window.
+Preserve evidence identifiers, dates, source branches, and coverage gaps in
+session context; the mail itself is concise.
 
-## Step 3 - gather the week's work
-
-Run these in parallel. Cover the last 7 days.
-
-**Git commits** (primary source — this is the concrete record of work):
+**Git commits:**
 
 ```powershell
-.github\skills\weekly-mail\scripts\Get-WeeklyActivity.ps1 -Days 7
+powershell.exe -NoProfile -File .github\skills\weekly-mail\scripts\Get-WeeklyActivity.ps1 -Days 7
 ```
 
-Returns JSON with a `modules` array already grouped by work area, plus the
-raw `commits`. Prefer the grouping: the mail should read "I3C: added X, fixed
-Y", not a list of SHAs. Pass `-IncludeSubmodules` to sweep submodules too.
+The JSON contains `modules` grouped by work area and raw `commits`. Use both
+to understand outcomes, not just commit subjects. Use `-IncludeSubmodules`
+when work in the work repo's submodules is relevant. The default excludes
+merges; obtain merge evidence from GitLab, or use `-IncludeMerges` when needed.
 
-**Mail the user sent:**
+**Sent mail:**
 
+Use `list_messages_page(folder="Sent Items", ...)` with fixed date bounds
+and consume every page. Read relevant messages with `get_messages`, then
+`get_message` for truncated relevant bodies. Exclude the user's prior weekly
+from current-work evidence. Look for substantive decisions, reported results,
+escalations, and reviews, not routine chatter.
+
+**Meetings:**
+
+Use `list_calendar_events(days_back=7, busy_only=True)`; retain tentative
+meetings, skip `Canceled:` subjects and free/focus blocks. A scheduled
+meeting alone does not establish a technical completion or test result.
+
+**GitLab:**
+
+Discover schemas first. Use `health()` for the current username and list
+authored/reviewer MRs across states, with pagination. Inspect relevant review
+discussions/approvals and timestamped pipelines within the window.
+Assignment alone is not a review. Claim a review only with a user review
+action in the window; claim a user-triggered run only with attribution.
+Keep exact titles/IIDs, branches, review evidence, timestamps, and actual
+pipeline outcomes in the supporting evidence. Do not replace historical
+results with the MR's current pipeline status. Note current review/conflict/
+pipeline blockers separately from what happened during the window.
+
+**Teams (best effort):**
+
+Use `check_new_messages(limit=25, mark_seen=False)`. The filedrop backend
+contains captured incoming messages only, not a complete sent/history record.
+An empty result is a coverage limitation, not proof no Teams work occurred.
+
+Disclose missing tools, unavailable sources, or incomplete history. Continue
+with available evidence rather than inventing work or silently claiming full
+coverage. If Outlook itself is unavailable, report the operational failure:
+never claim a draft was saved.
+
+## Step 3 - reconcile SWQA progress
+
+Start by considering **every baseline item**, then apply these rules within
+each topic:
+
+| Item or topic | Treatment |
+|---|---|
+| Current evidence of work on an existing item | Update its outcome/progress under the same topic |
+| New evidenced technical work | Add under the appropriate inherited heading; add a descriptive heading if needed |
+| No work evidenced this week with adequate source coverage | Omit that topic and its descendants |
+| Fully completed before this reporting period | Remove |
+| Completed during this reporting period | Keep, with `- done` |
+| Development done but execution/review still pending | Keep when worked on this week; state the remaining step, not overall completion |
+| Unknown progress or missing source | Do not invent progress; disclose coverage gaps |
+
+Prune empty headings. For example, omit an untouched STI subtree, not just
+its heading. An item saying `done, need to run` or `done, will send to review`
+is not fully complete. Such wording does not exempt an untouched topic from
+the omission rule.
+
+Infer matching and status without asking the user to fill routine gaps.
+Use explicit counts for percentages: `25 / 30 tests` supports approximately
+`83% done`; a commit count or vague "in progress" does not. Keep development
+and execution progress distinct. Only revise a baseline percentage when fresh
+evidence supports the change. Every retained outcome needs current evidence;
+never report an unsupported old status as newly verified.
+
+Git is an **evidence source**, not a reason to move technical outcomes out of
+SWQA. Put technical changes/results in SWQA; put repository workflow events
+in the separate GIT section. Merge duplicate evidence into one outcome.
+
+## Step 4 - compose SWQA and GIT
+
+Start with `Hi all,` and `Weekly - WW<n> (<start>-<end>)`. Add an absence line
+only when evidenced. Add a short reference/coverage note when a fallback,
+missing reference, or material source gap needs review.
+
+Use two top-level filled-disc headings: **SWQA**, then **GIT**. SWQA follows
+Merav's nested topic structure, including deeper headings as needed. Do not
+use the old MonthReview layout, fixed work-area order, or two-level limit.
+Use properly nested HTML `<ul>`/`<li>` lists, with hollow-circle sub-bullets.
+If a section has no qualifying items, say `No updates`.
+
+GIT lines contain only short workflow summaries, a few words per bullet:
+MR reviews, commits, merges, and relevant pipelines/tests. Each is one short
+logical line; no multiline explanations, full long branch names, or verbose
+titles. Retain the detail in the evidence mapping. Link a short MR label if
+useful; allow normal Outlook wrapping rather than forcing no-wrap styles.
+
+End activity items with the established suffix, coloring **only the suffix**:
+
+| Suffix | Color | Meaning |
+|---|---|---|
+| `- done` | `#4EA72E` | This work completed in the reporting period |
+| `- to-do` | `#FF0000` | Pending follow-up supported by this week's activity |
+| `- still going` | `#FFC000` | Ongoing, partly complete, or blocked; describe the remaining step/blocker |
+
+A completed MR review is `done` without implying the MR merged. A failed
+pipeline is an outstanding problem, not completed technical work. Neutral
+headings, warnings, and `No updates` do not need a colored activity suffix.
+
+Show the full plain-text preview, indenting each nested level by four spaces
+and keeping status words. Illustrative only, never copy as actual work:
+
+```text
+Hi all,
+
+Weekly - WW<n> (<start>-<end>)
+
+* SWQA
+    o Pre-Silicon A1
+        o ROM code
+            o Software tests added: 25/30 (83%). - still going
+            o Fixed the ROM test setup. - done
+        o I3C boot process
+            o API development complete; execution pending. - still going
+* GIT
+    o MR !123 reviewed - done
+    o MR !124 pipeline failed - still going
+
+<actual Outlook signature>
 ```
-list_messages(folder="Sent Items", days=7, limit=40)
-```
 
-Exclude the previous weekly mail itself. Look for decisions communicated,
-issues escalated, and reviews requested — not routine chatter.
+In this example, previously completed items and an untouched STI topic have
+been removed; the pending API execution is not called fully done.
 
-**Meetings attended:**
+## Step 5 - save a formatted draft
 
-```
-list_calendar_events(days_back=7, busy_only=True)
-```
+Search Sent Items for an existing `Weekly - WW...` message to preserve the
+conversation **only**. Prefer the latest matching sent weekly; widen a
+bounded search if needed. Do not stop for an old date or a missing week.
+No match means a new mail, not a missing-input error.
 
-`busy_only=True` drops free blocks — which is how **cancelled** meetings and
-self-booked focus time report — while keeping tentative ones. Do not filter
-tentative: an accepted meeting routinely stays tentative in Outlook, so
-excluding it would drop most of the real week.
+Read the applicable account signature files under
+`%APPDATA%\Microsoft\Signatures` each run: `Oren_Replay_message` for a reply,
+`Oren_New_message` for a new mail (filenames may include an account suffix).
+Use `.txt` for the preview and actual `.htm` body contents for HTML, once
+only, replacing any typed closing. Inline applicable `<head>` paragraph
+styles; preserve font, color, and spacing. For the compact reply template,
+keep signature paragraphs at `margin:0; mso-margin-top-alt:0;
+mso-margin-bottom-alt:0; line-height:normal`, scoped to the signature.
+Avoid duplicating an Outlook `_MailAutoSig` block. Preserve embedded assets;
+if unavailable through the tools, report that limitation rather than adding
+broken file links or silently dropping images. If a signature cannot be
+resolved unattended, flag the draft as incomplete; do not invent a signature.
 
-Use these for design reviews, syncs, bringups and demos worth reporting.
-Ignore recurring admin blocks unless something notable happened. Entries whose
-subject starts with `Canceled:` did not take place — skip them.
+Build an HTML fragment with encoded mail-derived text and `<span
+style="color:...">` around each status suffix. Discover the tool schemas
+before saving: new drafts need `html_body`; replies need `html_body` and
+explicit `to`, `cc`, `bcc` overrides. If schemas are stale, report that the
+Outlook MCP server must reload. Do not use direct COM or a plain-text fallback.
 
-**GitLab merge requests:**
+For an existing thread:
 
-```
-list_merge_requests(author_username="<me>", state="all")
-list_merge_requests(reviewer_username="<me>", state="all")
-```
-
-`health()` returns the current username. Inspect MR details, source branches,
-notes/discussions, approvals, and pipeline history for the reporting window.
-Count an MR as reviewed only when an approval or review comment/action by the
-user is evidenced in that window; reviewer assignment alone is not proof.
-Preserve the exact source branch name returned by GitLab.
-
-For every MR the user reviewed during the window, collect its title/IID and
-source branch. Also collect each MR pipeline or test run from the window, with
-its source branch and actual `passed`/`failed` outcome. Use pipeline timestamps
-and status, not the MR's current status alone. Do not claim the user triggered
-a run unless the available evidence identifies them; otherwise describe it as
-an MR pipeline result or ask the user to confirm. If run history or branch
-identity is unavailable, state that coverage gap rather than guessing. Include
-these results in a required `Git Update` section in the report. Separately
-flag currently open MRs blocked on review, conflicts, unresolved discussions,
-or a failing pipeline.
-
-**Teams** (best effort):
-
-```
-check_new_messages(limit=25, mark_seen=False)
-```
-
-The `filedrop` backend only holds *incoming* messages the Power Automate flow
-captured, and has no history of what the user sent. Treat it as a weak
-supplementary signal. **If it returns nothing, do not imply Teams was
-covered** — just leave it out.
-
-## Step 4 - compose
-
-- Use the approved mail to Ben's **two-level bulleted layout**, not the older
-  section/subheading/item outline. Start with a greeting appropriate to the
-  weekly recipients (`Hi all,` for the distribution, not `Hi Ben,`), then a
-  reporting-period line such as `Weekly - WW<n> (<start date>-<end date>)`.
-  Include a vacation/absence line only when supported by the gathered sources
-  or supplied by the user; bold the dates and reason as in the reference.
-- Include a `Git Update` work-area heading every week, even when there were no
-  qualifying items (say `No updates`). List reviewed MRs with title/IID and
-  exact source branch, plus each MR pipeline/test run from the period with
-  exact source branch and `passed`/`failed` outcome. Attribute a run to the
-  user only when confirmed; otherwise report it as an MR pipeline result or
-  ask for confirmation. Do not substitute current pipeline status for a run
-  that occurred during the reporting period.
-- Use filled-disc bullets for work-area headings and nested hollow-circle
-  bullets for their items. The reference orders the areas as `BMC and Tavor
-  SVB`, `Validation infrastructure`, `I3C`, then `Booter`. Keep relevant areas
-  in that order, omit empty ones, and add other evidenced work areas as needed.
-  Fold subareas such as SWQA into the item wording rather than a third level.
-- End each item with an evidence-backed status, coloring **only the suffix**:
-  `- done` in green (`#4EA72E`) for completed work, `- to-do` in red
-  (`#FF0000`) for pending work, and `- still going` in amber (`#FFC000`)
-  for ongoing or blocked work. State the blocker in the item itself. A
-  completed review can be `done` without implying the MR was merged.
-  If status is unclear, ask the user rather than inventing one.
-- Keep sibling items compact, with visual separation between work areas.
-  Keep each outcome in one bullet; do not reproduce accidental split
-  sentences or unfinished text from the reference. Close with the user's
-  Outlook **reply signature**, following the signature instructions below.
-- Show a plain-text preview in chat, using four spaces for nested items
-  and retaining the status words. For example (illustrative, not work to copy):
-
-  ```text
-  Hi all,
-
-  Weekly - WW<n> (<start date>-<end date>)
-
-  * BMC and Tavor SVB
-      o Updated the API unit-test module. - done
-      o Flash programming tool review is pending. - to-do
-
-  * I3C
-      o Shared-module work is blocked on review. - still going
-
-  Regards,
-  Oren Goldstein
-  ```
-
-- Group by work area, using the `modules` grouping from the git script.
-- Write outcomes, not activity: "closed the I3C timing gap" beats "pushed 6
-  commits".
-- Merge duplicates: one design review may appear as a meeting, an MR and
-  three commits. Report it once.
-- Keep it to the length of previous weeks' mails.
-- Include blockers and next steps in the relevant work-area items.
-
-Show the complete body to the user and incorporate any corrections.
-
-### Outlook reply signature
-
-Weekly mails are replies, so use the reply signature, not the longer
-new-message signature. The user's reply template is `Oren_Replay_message`;
-the new-message template is `Oren_New_message`. Outlook may append an account
-suffix to their filenames.
-
-Read the matching `.htm` and `.txt` files under
-`%APPDATA%\Microsoft\Signatures` using file tools. Resolve the reply template
-for the sending account; if the match is missing or ambiguous, ask rather than
-substituting the new-message signature or inventing one.
-
-Use the `.txt` content as the closing in the plain-text preview. For HTML,
-insert the signature's actual `<body>` contents after the report and before
-the quoted thread, retaining its formatting and required styles. The current
-reply signature is the short blue `Regards,` / `Oren Goldstein` closing
-(`#1F497D`), with no images. Read the file each run rather than hard-coding
-that appearance, so Outlook signature edits are respected.
-
-Preserve the signature's paragraph spacing as well as its text and color.
-Read its `<head>` styles, including `p.MsoNormal`, and inline the applicable
-rules on the signature paragraphs before inserting the body fragment.
-Copying only `<body>` drops those rules and Outlook can introduce automatic
-paragraph margins. For the current compact reply signature, set each closing
-paragraph to `margin:0; mso-margin-top-alt:0; mso-margin-bottom-alt:0;
-line-height:normal` (single spacing). Keep these overrides scoped to the
-signature, not global `MsoNormal` rules that would change the report or history.
-
-Include the signature **once** in the new report: it replaces the typed
-closing, not an extra block after it. Leave signatures in quoted history
-unchanged. Outlook may insert its own `_MailAutoSig` block when an editor is
-initialized; check for it before adding a signature and retain only one
-closing in the new report. Do not copy a whole HTML document into the fragment
-or encode the signature's markup as plain text. If a changed signature introduces images,
-preserve them as embedded mail assets; if the available tools cannot do that,
-report the limitation instead of inserting broken local-file links.
-
-## Step 5 - create the draft
-
-Build an HTML fragment from the composed body before calling Outlook. Use
-paragraphs and nested `<ul>`/`<li>` lists, with inline `list-style-type:disc`
-for work areas and `list-style-type:circle` for their items. Color only each
-status suffix with a `<span style="color:...">` using the step 4 colors.
-HTML-encode all mail-derived text before adding markup. Use `<strong>` for
-any evidenced absence dates/reason. Append the actual Outlook reply-signature
-fragment in place of the plain-text preview's closing.
-
-Discover the Outlook tool schema first and confirm `reply_to_message` accepts
-`html_body`. If it does not, stop before creating a draft and report that the
-Outlook MCP server needs reloading after its local update. Do not silently
-create a plain-text draft or fall back to a shell formatting step.
-
-```
+```text
 reply_to_message(
-    entry_id="<previous weekly entry_id>",
-    body="<composed body>",
-    reply_all=True,
-    send=False,
-    subject="Weekly - WW<n+1><same suffix style as before>",
-    html_body="<HTML fragment of the composed body>",
+    entry_id="<existing weekly id>", body="<full preview>",
+    reply_all=True, send=False, subject="Weekly - WW<current><suffix>",
+    html_body="<report and reply-signature fragment>",
+    to="<resolved Ben address>; <resolved Ronen address>", cc="", bcc=""
 )
 ```
 
-The `subject` argument is required — without it Outlook forces
-`RE: Weekly - WW<n>` and the week number never advances.
+With no existing thread:
 
-The tool sets Outlook's HTML body and saves the formatted reply in the same
-call. It appends the encoded quoted original below a separator, preserving
-line breaks without duplicating the report. No separate PowerShell/COM
-permission prompt is needed for formatting; normal MCP tool permissions
-still apply, and sending remains forbidden.
+```text
+create_draft(
+    to="<resolved Ben address>; <resolved Ronen address>",
+    subject="Weekly - WW<current>", body="<full preview>", cc="", bcc="",
+    html_body="<report and new-message-signature fragment>"
+)
+```
 
-Confirm the result has `saved=True`, `sent=False`, the expected subject and
-`body_format="html"`. Read back the saved `entry_id` with
-`get_message(include_quoted=True)` to check recipients, report wording, and
-retained quoted history (page through it if truncated). If formatting failed,
-report the draft as incomplete rather than claiming success. Confirm the
-new report has exactly one reply signature; do not count signatures in the
-quoted thread as duplicates. Plain-text readback cannot prove visual spacing.
-If inspecting the rendered draft is available, check that the closing has
-0 pt before/after and single line spacing for the current template; otherwise
-state that rendering was not verified rather than claiming a visual match.
+Confirm `saved=True`, `sent=False`, `body_format="html"`, and the expected
+subject. Verify empty CC/BCC in the tool's saved-recipient result. Read the
+saved `entry_id` back with `get_message(include_quoted=True)` to confirm only
+Ben/Ronen in To, the report, and one new signature; continue truncated
+readback. Replies retain quoted history; new mails do not fabricate it.
+Do not count signatures in history as duplicates. Text readback cannot
+prove visual spacing/colors; inspect rendering if available, otherwise
+state that rendering was not verified. Do not create a second draft as a retry
+after a partial save without checking the first result.
 
 ## Step 6 - report back
 
-State the WW number used, where the draft is (Outlook Drafts), the recipient
-count, and **which sources were thin or empty**, so the user knows what to
-double-check before sending.
+State the current WW, Outlook Drafts location, recipient count, reference
+week/date and any fallback, thin/missing sources, and unresolved formatting
+limitations. Saved drafts with incomplete signatures/formatting must be
+described as incomplete, never ready to send.
 
-## Notes
+## Scheduling
 
-- Requires `outlook-mcp` and `gitlab-mcp` to be connected; if their tools are
-  missing, the CLI was started before they were installed — tell the user to
-  restart rather than silently skipping a source.
-- Outlook must be running (classic desktop client) for COM access.
-- This skill reads real work mail and chat into context. Keep queries scoped
-  to 7 days and to the folders named above.
+The existing `Weekly Mail Draft` Windows task runs **Wednesday at 09:00
+local time**, in the logged-in interactive session needed for classic Outlook.
+`scripts\Invoke-WeeklyMailDraft.ps1` captures the preview and result in its log.
+Do not register another schedule or trigger a duplicate run just to inspect it.
+Machine/session/tool failures can prevent a run; never claim creation without
+the saved-draft evidence.

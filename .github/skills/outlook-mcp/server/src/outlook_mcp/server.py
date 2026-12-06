@@ -456,19 +456,25 @@ def build_server(config: OutlookConfig | None = None, client: OutlookClient | No
 
     @server.tool()
     def create_draft(
-        to: str, subject: str, body: str, cc: str = "", bcc: str = ""
+        to: str, subject: str, body: str, cc: str = "", bcc: str = "",
+        html_body: str = "",
     ) -> dict[str, Any]:
         """Save a draft in Outlook without sending it.
 
         Deliberately ungated: a draft sits in the Drafts folder and goes nowhere
         until you click Send yourself, so it is always the safe way to prepare
         mail. Separate addresses with ';' or ','.
+
+        Supply `html_body` as an HTML fragment for a formatted draft, keeping
+        `body` as its plain-text preview. Encode mail-derived text before markup.
         """
         if not to.strip():
             raise ValueError("to is required.")
         if not body.strip():
             raise ValueError("body must not be empty.")
-        return client.create_draft(to=to, subject=subject, body=body, cc=cc, bcc=bcc)
+        return client.create_draft(
+            to=to, subject=subject, body=body, cc=cc, bcc=bcc, html_body=html_body
+        )
 
     @server.tool()
     def find_free_slots(
@@ -571,6 +577,9 @@ def build_server(config: OutlookConfig | None = None, client: OutlookClient | No
         send: bool = False,
         subject: str = "",
         html_body: str = "",
+        to: str | None = None,
+        cc: str | None = None,
+        bcc: str | None = None,
     ) -> dict[str, Any]:
         """Reply to a message, saving a draft by default.
 
@@ -587,6 +596,10 @@ def build_server(config: OutlookConfig | None = None, client: OutlookClient | No
         Outlook's quoted original is HTML-escaped and retained underneath.
         Encode all mail-derived text before adding markup. No separate shell
         or COM formatting step is needed. Sending permissions are unchanged.
+
+        Optional `to`, `cc` and `bcc` replace the inherited recipient fields.
+        Omit a field (null) to retain it; an empty cc/bcc clears it.
+        An explicitly empty `to` is rejected before creating a reply.
         """
         if not entry_id.strip():
             raise ValueError("entry_id is required.")
@@ -601,6 +614,9 @@ def build_server(config: OutlookConfig | None = None, client: OutlookClient | No
             send=send,
             subject=subject,
             html_body=html_body,
+            to=to,
+            cc=cc,
+            bcc=bcc,
         )
 
     return server

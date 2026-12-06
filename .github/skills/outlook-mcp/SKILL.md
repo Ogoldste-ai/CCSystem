@@ -61,8 +61,8 @@ Read:
 
 Write:
 
-- `create_draft(to, subject, body, cc="", bcc="")` - **ungated**, always safe
-- `reply_to_message(entry_id, body, reply_all=False, send=False, subject="", html_body="")`
+- `create_draft(to, subject, body, cc="", bcc="", html_body="")` - **ungated**, always safe
+- `reply_to_message(entry_id, body, reply_all=False, send=False, subject="", html_body="", to=None, cc=None, bcc=None)`
 - `send_mail(to, subject, body, cc="", bcc="")` - requires `OUTLOOK_ALLOW_WRITE`
 - `find_free_slots(attendees, start, end, duration_minutes=30, work_start="09:00", work_end="18:00", workdays="sun,mon,tue,wed,thu", limit=10, allow_tentative=False, include_me=True)` -
   read-only; common free times from Exchange free/busy
@@ -170,11 +170,15 @@ call errors. The server must be restarted/reloaded to pick up these tools.
 - Replying to a rolling series (a weekly report, a numbered status thread)
   needs the `subject` argument: Outlook otherwise forces `RE: <original>`, so
   the number in the subject never advances.
-- For formatted replies, pass an HTML fragment in `html_body` and the matching
-  plain-text preview in `body`. The tool saves the HTML directly and appends the
-  HTML-escaped quoted original, without duplicating the plain-text preview.
+- For formatted drafts or replies, pass an HTML fragment in `html_body` and
+  the matching plain-text preview in `body`. Replies append the HTML-escaped
+  quoted original, without duplicating the preview; new drafts have no history.
   Encode all mail-derived text before inserting it into HTML. This needs no
   separate shell formatting step; sending permissions are unchanged.
+- Reply recipient overrides `to`, `cc`, and `bcc` replace the inherited
+  fields. Omit a field (`None`) to leave it unchanged; `cc=""` and `bcc=""`
+  clear those fields. An explicitly empty `to` is rejected. Draft results
+  include `to`, `cc`, `bcc` and `body_format` for verification.
 - **Outlook signatures:** use the reply signature for replies and the
   new-message signature for new mail. The user's templates are
   `Oren_Replay_message` and `Oren_New_message`, respectively, under

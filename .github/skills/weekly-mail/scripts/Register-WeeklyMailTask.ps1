@@ -12,7 +12,7 @@
     Nothing is sent by this task. It leaves a draft for review.
 
 .PARAMETER Time
-    Local time to run, 24h HH:mm. Defaults to 08:30.
+    Local time to run, 24h HH:mm. Defaults to 09:00.
 
 .PARAMETER Unregister
     Remove the task instead of creating it.
@@ -26,7 +26,7 @@
 [CmdletBinding()]
 param(
     [string]$TaskName = 'Weekly Mail Draft',
-    [string]$Time = '08:30',
+    [string]$Time = '09:00',
     [switch]$Unregister
 )
 

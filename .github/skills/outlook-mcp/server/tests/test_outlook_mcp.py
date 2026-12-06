@@ -102,6 +102,7 @@ class FakeMail:
         self.ConversationID = conversation_id
         self.To = ""
         self.CC = ""
+        self.BCC = ""
         self.Parent = None
         self.Recipients = FakeCollection(recipients)
         self.Attachments = FakeCollection(
@@ -127,6 +128,7 @@ class FakeMail:
     def _make_reply(self, all_):
         draft = FakeMail("reply-1", f"RE: {self.Subject}", body="\n> original text")
         draft.replied_all = all_
+        draft.To, draft.CC, draft.BCC = self.To, self.CC, self.BCC
         self.last_reply = draft
         return draft
 
@@ -1213,6 +1215,23 @@ def test_create_draft_works_without_the_write_flag():
     assert app.created[0].sent is False
 
 
+def test_html_create_draft_saves_without_sending():
+    client, config, app = build_client(allow_write=False)
+    html = '<p>Report <span style="color:#4EA72E">- done</span></p>'
+    result = tools_of(build_server(config, client))["create_draft"](
+        "ben@example.com; ronen@example.com", "Weekly - WW01", "Report - done",
+        html_body=html,
+    )
+    draft = app.created[0]
+    assert draft.saved and not draft.sent
+    assert result["sent"] is False
+    assert result["body_format"] == "html"
+    assert draft.BodyFormat == 2
+    assert draft.HTMLBody.count(html) == 1
+    assert draft.To == "ben@example.com; ronen@example.com"
+    assert draft.CC == draft.BCC == ""
+
+
 def test_reply_draft_allowed_but_sending_blocked_without_the_flag():
     client, config, _ = build_client(allow_write=False)
     tools = tools_of(build_server(config, client))
@@ -1244,12 +1263,62 @@ def test_html_reply_saves_formatted_content_once_and_escapes_quoted_text():
     assert draft.HTMLBody.index("Weekly report") < draft.HTMLBody.index("&gt; original text")
 
 
+def test_reply_recipient_overrides_replace_inherited_distribution():
+    client, config, _ = build_client(allow_write=False)
+    original = client.namespace.GetItemFromID("id-1")
+    original.To = "old@example.com"
+    original.CC = "distribution@example.com"
+    original.BCC = "hidden@example.com"
+    result = tools_of(build_server(config, client))["reply_to_message"](
+        "id-1", "Weekly report", reply_all=True,
+        html_body="<p>Weekly report</p>",
+        to="ben@example.com, ronen@example.com", cc="", bcc="",
+    )
+    draft = original.last_reply
+    assert draft.To == "ben@example.com; ronen@example.com"
+    assert draft.CC == draft.BCC == ""
+    assert "&gt; original text" in draft.HTMLBody
+    assert result["saved"] and not result["sent"]
+    assert draft.saved and not draft.sent
+
+
+@pytest.mark.parametrize(
+    "overrides, expected_cc",
+    [({}, "copy@example.com"), ({"cc": ""}, "")],
+)
+def test_reply_without_recipient_overrides_preserves_defaults(overrides, expected_cc):
+    client, config, _ = build_client()
+    original = client.namespace.GetItemFromID("id-1")
+    original.To = "original@example.com"
+    original.CC = "copy@example.com"
+    original.BCC = "hidden@example.com"
+    tools_of(build_server(config, client))["reply_to_message"](
+        "id-1", "Reply", **overrides,
+    )
+    draft = original.last_reply
+    assert draft.To == "original@example.com"
+    assert draft.CC == expected_cc
+    assert draft.BCC == "hidden@example.com"
+
+
+@pytest.mark.parametrize("to", ["", "  ", "; ,"])
+def test_reply_rejects_empty_to_override(to):
+    client, config, _ = build_client()
+    original = client.namespace.GetItemFromID("id-1")
+    with pytest.raises(ValueError, match="to"):
+        tools_of(build_server(config, client))["reply_to_message"](
+            "id-1", "Reply", to=to,
+        )
+    assert not hasattr(original, "last_reply")
+
+
 def test_html_reply_cannot_bypass_send_permission():
     client, config, _ = build_client(allow_write=False)
     original = client.namespace.GetItemFromID("id-1")
     with pytest.raises(OutlookWriteDisabledError):
         tools_of(build_server(config, client))["reply_to_message"](
-            "id-1", "text", send=True, html_body="<p>text</p>"
+            "id-1", "text", send=True, html_body="<p>text</p>",
+            to="ben@example.com", cc="", bcc="",
         )
     assert not hasattr(original, "last_reply")
 

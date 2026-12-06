@@ -46,8 +46,19 @@ other evidence and flag the missing reference.
 
 Update evidenced SWQA progress, omit untouched topics and work completed
 before this period, and retain completions from this week and pending
-follow-up. Keep repository workflow items brief in a separate GIT section.
-Retain the established colored status suffixes.
+follow-up. Use Jira read-only to find verified matches for retained topics;
+add every matching ticket as a hyperlink in the matching topic's body. Match
+specific work, not generic keywords, and do not limit matches to open tickets
+assigned to me. Disclose missing access; never invent matches or progress.
+
+Split GIT into GitLab and GitHub. Each workflow entry must be:
+<linked MR/PR label> <exact source branch> <workflow status> <colored suffix>.
+CI entries also need the request link and branch. Verify canonical URLs and
+source branches; omit entries with unverifiable URLs and report the gap.
+If only the branch is unavailable, state branch unavailable and flag it.
+Keep statuses brief and retain the established colored suffixes. Use actual
+HTML anchors in the saved mail, not bare request numbers or Markdown.
+Do not modify Jira, GitLab, or GitHub while gathering report evidence.
 
 Reuse an existing weekly thread when available, even if it is older than last
 week; otherwise create a new HTML draft. A previous sent weekly is optional.

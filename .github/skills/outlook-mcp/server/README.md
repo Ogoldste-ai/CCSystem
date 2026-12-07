@@ -78,9 +78,11 @@ Read:
 
 Write:
 
-- `create_draft(to, subject, body, cc="", bcc="")` - **ungated**; a draft goes
-  nowhere until you click Send in Outlook
-- `reply_to_message(entry_id, body, reply_all=False, send=False, subject="", html_body="")` - drafts by
+- `create_draft(to, subject, body, cc="", bcc="", html_body="")` - **ungated**; a draft goes
+  nowhere until you click Send in Outlook. Optional `html_body` is an HTML
+  fragment; keep `body` as the plain-text preview. The result includes
+  `body_format`, `to`, `cc`, and `bcc`.
+- `reply_to_message(entry_id, body, reply_all=False, send=False, subject="", html_body="", to=None, cc=None, bcc=None)` - drafts by
   default; `send=True` needs `OUTLOOK_ALLOW_WRITE`. `subject` overrides
   Outlook's automatic `RE: <original>`, which a rolling series such as a
   weekly report needs in order to advance its week number.
@@ -89,7 +91,10 @@ Write:
   plain-text preview; it is not also inserted when HTML is supplied. Encode
   mail-derived text before adding markup. The quoted original is escaped and
   retained below a separator (its original visual formatting is not retained).
-  The draft result reports `body_format`. Sending permissions are unchanged.
+  Optional recipient overrides replace inherited To/CC/BCC. Omit a field
+  (`None`) to retain it; an empty CC/BCC clears it. An explicitly empty To
+  is rejected before creating a reply. The draft result reports `body_format`
+  and saved `to`, `cc`, `bcc`. Sending permissions are unchanged.
 - `send_mail(to, subject, body, cc="", bcc="")` - needs `OUTLOOK_ALLOW_WRITE`
 - `create_meeting(attendees, subject, start, duration_minutes=30, body="", optional_attendees="", location="", teams=True, send=False)`
   - saves the invite **unsent** in your Calendar by default (ungated, like

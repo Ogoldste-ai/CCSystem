@@ -1061,17 +1061,24 @@ class OutlookClient:
         body: str,
         cc: str = "",
         bcc: str = "",
+        html_body: str = "",
     ) -> dict[str, Any]:
         mail = self._compose(
             split_addresses(to), subject, body, split_addresses(cc), split_addresses(bcc)
         )
+        if html_body.strip():
+            mail.BodyFormat = 2
+            mail.HTMLBody = "<html><body>" + html_body + "</body></html>"
         mail.Save()
         return {
             "saved": True,
             "sent": False,
             "entry_id": str(_safe(lambda: mail.EntryID, "") or ""),
             "to": split_addresses(to),
+            "cc": split_addresses(str(mail.CC)),
+            "bcc": split_addresses(str(mail.BCC)),
             "subject": subject,
+            "body_format": "html" if _safe(lambda: mail.BodyFormat) == 2 else "plain",
             "where": "Outlook Drafts folder - open Outlook to review and send.",
         }
 
@@ -1246,7 +1253,12 @@ class OutlookClient:
         send: bool = False,
         subject: str = "",
         html_body: str = "",
+        to: str | None = None,
+        cc: str | None = None,
+        bcc: str | None = None,
     ) -> dict[str, Any]:
+        if to is not None and not split_addresses(to):
+            raise ValueError("to must not be empty.")
         item = _safe(lambda: self.namespace.GetItemFromID(entry_id))
         if item is None:
             raise OutlookUnavailableError(f"No mail item with entry_id {entry_id!r}.")
@@ -1267,6 +1279,9 @@ class OutlookClient:
         # like a weekly report where the subject carries a changing week number.
         if subject.strip():
             draft.Subject = subject.strip()
+        for field, value in (("To", to), ("CC", cc), ("BCC", bcc)):
+            if value is not None:
+                setattr(draft, field, "; ".join(split_addresses(value)))
         if send:
             draft.Send()
             return {
@@ -1281,6 +1296,9 @@ class OutlookClient:
             "saved": True,
             "reply_all": reply_all,
             "entry_id": str(_safe(lambda: draft.EntryID, "") or ""),
+            "to": split_addresses(str(draft.To)),
+            "cc": split_addresses(str(draft.CC)),
+            "bcc": split_addresses(str(draft.BCC)),
             "subject": str(_safe(lambda: draft.Subject, "") or ""),
             "body_format": "html" if _safe(lambda: draft.BodyFormat) == 2 else "plain",
             "where": "Outlook Drafts folder - open Outlook to review and send.",

@@ -21,7 +21,7 @@
     .\Invoke-WeeklyMailDraft.ps1 -WhatIfPrompt
 
 .EXAMPLE
-    # Register it for 08:30 every Wednesday (see Register-WeeklyMailTask.ps1)
+    # Register it for 09:00 every Wednesday (see Register-WeeklyMailTask.ps1)
     .\Invoke-WeeklyMailDraft.ps1
 #>
 [CmdletBinding()]
@@ -38,12 +38,36 @@ $ErrorActionPreference = 'Stop'
 $prompt = @'
 Use the weekly-mail skill to prepare this week's status mail.
 
-Gather the last 7 days from all available sources, derive the next WW number
-from the previous weekly mail, and save a reply-all DRAFT in Outlook.
+Use the current local ISO calendar week and gather the last 7 days from all
+existing sources. Use Merav Mazor's previous-week System & Validation report,
+Detailed Activities -> BMC -> SWQA, as the reference hierarchy. If missing,
+try two weeks ago and flag its age; if both are missing, still draft from the
+other evidence and flag the missing reference.
 
-Do not send anything. If the previous weekly mail is more than 10 days old,
-or the WW number is ambiguous, stop and write what you found to the output
-instead of guessing.
+Update evidenced SWQA progress, omit untouched topics and work completed
+before this period, and retain completions from this week and pending
+follow-up. Use Jira read-only to find verified matches for retained topics;
+add every matching ticket as a hyperlink in the matching topic's body. Match
+specific work, not generic keywords, and do not limit matches to open tickets
+assigned to me. Disclose missing access; never invent matches or progress.
+
+Split GIT into GitLab and GitHub. Each workflow entry must be:
+<linked MR/PR label> <exact source branch> <workflow status> <colored suffix>.
+CI entries also need the request link and branch. Verify canonical URLs and
+source branches; omit entries with unverifiable URLs and report the gap.
+If only the branch is unavailable, state branch unavailable and flag it.
+Keep statuses brief and retain the established colored suffixes. Use actual
+HTML anchors in the saved mail, not bare request numbers or Markdown.
+Do not modify Jira, GitLab, or GitHub while gathering report evidence.
+
+Reuse an existing weekly thread when available, even if it is older than last
+week; otherwise create a new HTML draft. A previous sent weekly is optional.
+Address only Ben Issacharov and Ronen Boazi in To, with CC and BCC empty.
+Infer progress conservatively without routine questions; never invent it.
+Print the complete preview to output, then save the DRAFT for later user
+review without waiting for interactive approval. Verify the saved draft.
+Never send anything. Report any operational failure instead of claiming a
+draft was created.
 '@
 
 if ($WhatIfPrompt) {

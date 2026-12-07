@@ -19,24 +19,33 @@ description: Use when compiling a BMC module or BMC_template in ec_accurev_git w
    Replace `Booter` and `Release` with the confirmed values. Save the complete
    log and capture `$LASTEXITCODE` immediately. Inspect post-build Git status
    for generated changes. Do not run the built binaries or hardware tests.
-3. Report a full build pass only with exit code 0, the `Build Complete`
-   summary, and nonempty outputs for the selected targets that were produced
-   during the build or explicitly verified up to date. An old executable on
-   disk is not proof.
+3. **Classify the result before reporting or returning on a nonzero exit.**
+   Read the complete log, identify the cause for each failed target, and
+   check the selected outputs. Use one verdict:
+
+   - **Non-blocking (`objs.txt` only):** The build exited nonzero, and every
+     failure traces solely to a missing `objs.txt` as described below.
+   - **Full pass:** Exit code 0, the `Build Complete` summary, and nonempty
+     outputs for every selected target that were produced during the build
+     or explicitly verified up to date.
+   - **Blocking or unverified:** An independent or unexplained failure
+     remains, or the evidence is insufficient to support either verdict above.
+
+   Lead the report with the verdict and the actual exit code. List verified
+   outputs and any missing or unverified outputs separately. For example:
+   **Non-blocking (`objs.txt` only; exit 1):** `Host.exe` linked. The MCU image
+   is unverified because its link failed. This is not a full build pass.
 
 ## Legacy `objs.txt` diagnostics
 
 - `objs.txt` is a legacy linker response file, not a required build artifact.
   Ignore `Could Not Find ...\objs.txt` from the pre-build delete.
-- Treat a nonzero result as **non-blocking** when the complete log shows that
-  every failure was caused solely by a missing `objs.txt`, whether the change
-  affects Host or Core. Examples are `cannot find @..\objs.txt` and
-  `...objs.txt: No such file or directory`. Ignore missing `.elf`, `collect2`,
-  and `MSB3073` errors only when the log ties them to that same link failure.
-  Independent errors and unexplained failed targets still block.
-- Preserve the actual exit code and report which outputs were verified.
-  An output from a failed link is not verified by its timestamp. An
-  `objs.txt`-only result is not a full build pass or proof that a test has the
-  images it needs. Report missing or unverified artifacts separately.
+- The exception applies to Host and Core. Examples are
+  `cannot find @..\objs.txt` and `...objs.txt: No such file or directory`.
+  Treat missing `.elf`, `collect2`, and `MSB3073` errors as consequences only
+  when the log ties them to the same missing `objs.txt` link failure.
+- A new timestamp does not verify output from a failed link. The
+  non-blocking verdict does not satisfy a full-pass requirement or prove
+  that a test has the images it needs.
 - Do not clean build artifacts, regenerate `objs.txt`, or retry solely to
   remove this diagnostic.

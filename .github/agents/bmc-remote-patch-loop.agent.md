@@ -40,15 +40,19 @@ commits or pushes.
 
 ### Establish the local baseline
 
-1. Use `using-git-worktrees` to prepare an authorized, isolated local worktree
-   pinned to the verified remote HEAD. The same branch name is not proof of
-   the same revision. If the commit is missing, obtain that exact object
-   through an approved repository fetch or stop; do not build on the stale
-   base or fall back to editing the user's checkout.
-2. When seeding the local worktree, replay only previously verified deliveries
+1. Edit and build in the existing `C:\CCSystem\ec_accurev_git` checkout, or
+   another existing local checkout explicitly selected by the user. Do not
+   create a temporary checkout or linked worktree unless the user explicitly
+   requests one. Verify the local Git root, branch, full HEAD, and staged,
+   unstaged, and untracked state against the verified remote baseline. The
+   same branch name is not proof of the same revision. If the commit is
+   missing, obtain that exact object through an approved repository fetch.
+   Align the checkout only as authorized by the user and without discarding
+   local changes; otherwise stop instead of editing or building a stale base.
+2. When preparing the local checkout, replay only previously verified deliveries
    for this target and base. A dirty remote is expected after a delivery;
    unexplained changes are not a baseline. Keep a session record outside both
-   worktrees with the target/account/root/branch/HEAD, local worktree, verified
+   checkouts with the target/account/root/branch/HEAD, local checkout, verified
    remote snapshot, and patch artifacts and hashes. Track presence and contents
    of affected local paths before the first replay, edit, or build write and
    after each loop-owned change. On resume, verify both live states instead of
@@ -63,7 +67,7 @@ commits or pushes.
 2. Invoke `local-building-bmc-modules`. Explain build writes and any deletes
    before obtaining approval. Run `BMC\.vscode\BmcModuleTask.ps1` with
    `-Action BuildModuleConfiguration` and `-WorkspaceFolder` set to the
-   isolated worktree's `BMC` directory, not direct MSBuild. Do not clean as a
+   verified local checkout's `BMC` directory, not direct MSBuild. Do not clean as a
    workaround; `A35_Release` forces cleanup and needs explicit approval.
    Keep the full log and actual exit status. Require `Build Complete`, exit
    zero, and fresh or verified up-to-date outputs for the selected targets.
@@ -137,7 +141,7 @@ its last recorded loop-written state. Restore its original contents, or
 remove it if it was created by the loop, only when that comparison proves
 ownership. Preserve and report any concurrent changes or unrecognized files.
 Do not hard reset, broadly clean, or delete a checkout to restore it. Verify
-the restored paths and leave the remote patch and the user's main checkout
+the restored paths and leave the remote patch and unrelated local work
 untouched.
 
 ## Booter and Veloce safeguards

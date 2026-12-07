@@ -1266,13 +1266,23 @@ class OutlookClient:
         # Prepend so Outlook's quoted original stays underneath, as in a normal reply.
         quoted = str(_safe(lambda: draft.Body, "") or "")
         if html_body.strip():
-            quoted_html = escape(quoted.replace("\r\n", "\n").replace("\r", "\n")).replace(
-                "\n", "<br>"
-            )
+            quoted_html = str(_safe(lambda: draft.HTMLBody, "") or "")
+            body_tag = re.search(r"<body\b[^>]*>", quoted_html, re.IGNORECASE)
+            if body_tag:
+                reply_html = (
+                    quoted_html[:body_tag.end()] + html_body
+                    + quoted_html[body_tag.end():]
+                )
+            else:
+                if not quoted_html.strip():
+                    quoted_html = escape(
+                        quoted.replace("\r\n", "\n").replace("\r", "\n")
+                    ).replace("\n", "<br>")
+                reply_html = (
+                    "<html><body>" + html_body + "<hr>" + quoted_html + "</body></html>"
+                )
             draft.BodyFormat = 2
-            draft.HTMLBody = (
-                "<html><body>" + html_body + "<hr>" + quoted_html + "</body></html>"
-            )
+            draft.HTMLBody = reply_html
         else:
             draft.Body = body + "\n\n" + quoted
         # Outlook forces "RE: <original>", which is wrong for a rolling series

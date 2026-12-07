@@ -38,6 +38,11 @@ $ErrorActionPreference = 'Stop'
 $prompt = @'
 Use the weekly-mail skill to prepare this week's status mail.
 
+Set the subject to weekly WW<n>Y<yy> Report using the current local ISO week
+and ISO week-year (for example weekly WW49Y26 Report). Do not include
+System & Validation or carry over a legacy suffix such as - Booter.
+Search both this subject format and legacy Weekly - WW subjects for history.
+
 Use the current local ISO calendar week and gather the last 7 days from all
 existing sources. Use Merav Mazor's previous-week System & Validation report,
 Detailed Activities -> BMC -> SWQA, as the reference hierarchy. If missing,
@@ -46,7 +51,11 @@ other evidence and flag the missing reference.
 
 Update evidenced SWQA progress, omit untouched topics and work completed
 before this period, and retain completions from this week and pending
-follow-up. Use Jira read-only to find verified matches for retained topics;
+follow-up. Reconcile all active child items in my latest sent weekly against
+Merav's hierarchy before pruning. Keep pending child work under a topic worked
+on this week; label older percentages as last reported, not newly verified.
+Use explicit user-confirmed Jira mappings and inspect related issues before
+discarding a topic match. Use Jira read-only to find verified matches;
 add every matching ticket as a hyperlink in the matching topic's body. Match
 specific work, not generic keywords, and do not limit matches to open tickets
 assigned to me. Disclose missing access; never invent matches or progress.
@@ -60,8 +69,10 @@ Keep statuses brief and retain the established colored suffixes. Use actual
 HTML anchors in the saved mail, not bare request numbers or Markdown.
 Do not modify Jira, GitLab, or GitHub while gathering report evidence.
 
-Reuse an existing weekly thread when available, even if it is older than last
-week; otherwise create a new HTML draft. A previous sent weekly is optional.
+Preserve the quoted thread's original HTML formatting, not a reconstruction
+from plain text. Reuse an existing weekly thread when available, even if it
+is older than last week; otherwise create a new HTML draft. A previous sent
+weekly is optional.
 Address only Ben Issacharov and Ronen Boazi in To, with CC and BCC empty.
 Infer progress conservatively without routine questions; never invent it.
 Print the complete preview to output, then save the DRAFT for later user

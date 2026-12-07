@@ -1263,6 +1263,49 @@ def test_html_reply_saves_formatted_content_once_and_escapes_quoted_text():
     assert draft.HTMLBody.index("Weekly report") < draft.HTMLBody.index("&gt; original text")
 
 
+@pytest.mark.parametrize(
+    "quoted_html",
+    [
+        '<html><head><style>.history{color:blue}</style></head>'
+        '<BODY lang="en" class="reply"><table class="history"><tr><td>'
+        '<a href="https://example.test/ticket">Old report</a>'
+        '<img src="cid:original-logo"></td></tr></table></BODY></html>',
+        '<table class="history"><tr><td>'
+        '<a href="https://example.test/ticket">Old report</a>'
+        '<img src="cid:original-logo"></td></tr></table>',
+    ],
+)
+def test_html_reply_preserves_formatted_history_without_changing_original(
+    monkeypatch, quoted_html,
+):
+    client, config, _ = build_client(allow_write=False)
+    original = client.namespace.GetItemFromID("id-1")
+    original.HTMLBody = '<html><body><b>Sent original</b></body></html>'
+    draft = FakeMail(
+        "reply-html", "RE: Original", body="Old report", html_body=quoted_html,
+    )
+    monkeypatch.setattr(original, "ReplyAll", lambda: draft)
+
+    tools_of(build_server(config, client))["reply_to_message"](
+        "id-1", "New report", reply_all=True, html_body="<p>New report</p>",
+    )
+
+    assert '<table class="history">' in draft.HTMLBody
+    assert '<a href="https://example.test/ticket">Old report</a>' in draft.HTMLBody
+    assert '<img src="cid:original-logo">' in draft.HTMLBody
+    assert draft.HTMLBody.count("<p>New report</p>") == 1
+    assert draft.HTMLBody.index("New report") < draft.HTMLBody.index('<table')
+    assert draft.HTMLBody.lower().count("<html") == 1
+    if '<BODY' in quoted_html:
+        assert '<style>.history{color:blue}</style>' in draft.HTMLBody
+        assert draft.HTMLBody.index('<BODY lang="en" class="reply">') < draft.HTMLBody.index(
+            "New report"
+        )
+    assert draft.saved and not draft.sent
+    assert original.HTMLBody == '<html><body><b>Sent original</b></body></html>'
+    assert not original.saved and not original.sent
+
+
 def test_reply_recipient_overrides_replace_inherited_distribution():
     client, config, _ = build_client(allow_write=False)
     original = client.namespace.GetItemFromID("id-1")

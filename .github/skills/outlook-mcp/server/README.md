@@ -89,8 +89,10 @@ Write:
   Supply `html_body` as an HTML fragment to save formatted reply content in the
   same call, without a separate shell/COM formatting step. Keep `body` as the
   plain-text preview; it is not also inserted when HTML is supplied. Encode
-  mail-derived text before adding markup. The quoted original is escaped and
-  retained below a separator (its original visual formatting is not retained).
+  mail-derived text before adding markup. New content is inserted into
+  Outlook's existing reply HTML, preserving its history markup, styles and
+  inline-image references. Only history without HTML uses an escaped plain-text
+  fallback. The original source message is never rewritten or saved.
   Optional recipient overrides replace inherited To/CC/BCC. Omit a field
   (`None`) to retain it; an empty CC/BCC clears it. An explicitly empty To
   is rejected before creating a reply. The draft result reports `body_format`

@@ -83,6 +83,6 @@ After simplifying, summarizes how much each file changed, to confirm the edit st
 - Adapted from Anthropic's `code-simplifier` agent. Its JS/React standards
   were replaced with this repository's C/C++ standards. The `model: opus`
   field was dropped because skills don't support it.
-- Simplification never authorizes a commit or push; follow
-  `.github\instructions\git_commit.instructions.md`.
+- Simplification alone does not authorize publishing; follow the repository's
+  Git workflow for commits and pushes.
 - Status: awaiting user approval.

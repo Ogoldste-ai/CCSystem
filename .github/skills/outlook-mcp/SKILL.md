@@ -171,8 +171,11 @@ call errors. The server must be restarted/reloaded to pick up these tools.
   needs the `subject` argument: Outlook otherwise forces `RE: <original>`, so
   the number in the subject never advances.
 - For formatted drafts or replies, pass an HTML fragment in `html_body` and
-  the matching plain-text preview in `body`. Replies append the HTML-escaped
-  quoted original, without duplicating the preview; new drafts have no history.
+  the matching plain-text preview in `body`. Replies retain the
+  quoted original in Outlook's existing HTML, without duplicating the preview;
+  new drafts have no history. Existing HTML history retains its markup and
+  styles; only a history without HTML is escaped from plain text. Never
+  reconstruct formatted quoted mail from its text readback.
   Encode all mail-derived text before inserting it into HTML. This needs no
   separate shell formatting step; sending permissions are unchanged.
 - Reply recipient overrides `to`, `cc`, and `bcc` replace the inherited

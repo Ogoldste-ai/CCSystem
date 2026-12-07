@@ -593,7 +593,8 @@ def build_server(config: OutlookConfig | None = None, client: OutlookClient | No
 
         `html_body` is an optional HTML fragment for the new reply content.
         When supplied it replaces the plain-text `body` in the saved reply;
-        Outlook's quoted original is HTML-escaped and retained underneath.
+        Outlook's existing reply HTML, including formatted history, is retained
+        underneath. Plain-text history is escaped only when no HTML is available.
         Encode all mail-derived text before adding markup. No separate shell
         or COM formatting step is needed. Sending permissions are unchanged.
 

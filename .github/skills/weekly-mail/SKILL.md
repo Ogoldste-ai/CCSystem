@@ -32,11 +32,12 @@ Leave it **in Outlook Drafts for review, never sent**.
 
 ## Step 1 - establish the week and reference
 
-Use the **current local ISO calendar week** for `Weekly - WW<n>`, including
-the ISO week-year when calculating year-boundary lookups. Report the last
-seven days, with explicit start/end dates. Do not increment a previous mail's
-WW number. Preserve an existing weekly's subject suffix style when relevant
-(for example `- Booter`), without copying stale dates.
+Use the **current local ISO calendar week and ISO week-year** for the subject
+`weekly WW<n>Y<yy> Report`, matching Merav's title without `System & Validation`.
+For example, ISO week 49 of 2026 is `weekly WW49Y26 Report`. Use the last two
+digits of the ISO week-year, including around calendar-year boundaries.
+Report the last seven days, with explicit start/end dates. Do not increment
+a previous mail's WW number or retain legacy subject suffixes such as `- Booter`.
 
 Find mail from **Merav Mazor** with subject pattern
 `System & Validation weekly WW<n>Y<yy> Report`:
@@ -88,8 +89,12 @@ merges; obtain merge evidence from GitLab, or use `-IncludeMerges` when needed.
 
 Use `list_messages_page(folder="Sent Items", ...)` with fixed date bounds
 and consume every page. Read relevant messages with `get_messages`, then
-`get_message` for truncated relevant bodies. Exclude the user's prior weekly
-from current-work evidence. Look for substantive decisions, reported results,
+`get_message` for truncated relevant bodies. Also read the user's latest sent
+weekly's current, unquoted content to identify their active subitems and
+pending follow-ups, even when these are absent from Merav's reference.
+An in-window weekly is dated self-reported evidence, not independent
+verification. An older weekly supplies carry-forward context only, not proof
+of current progress. Look for substantive decisions, reported results,
 escalations, and reviews, not routine chatter.
 
 **Meetings:**
@@ -138,6 +143,12 @@ or I3C, a similar title, or assignment alone is not enough. Keep uncertain
 matches out of the report and note material uncertainty in the coverage
 summary. Jira assignment or an old/closed ticket is not evidence that work
 happened this week and does not determine the activity's completion status.
+Honor explicit user-confirmed relationships before keyword matching. For this
+user, **basic tests of the new I3C API's integrity** belong to **I3C Recovery
+Boot (BST-138)**; reverify the ticket each run. This does not imply a match for
+every I3C task or establish test progress. Follow issue parents/links when they
+help explain naming differences. If a broad search fails, retry with a known
+project or explicit key and report any remaining gap.
 
 **Teams (best effort):**
 
@@ -152,8 +163,8 @@ never claim a draft was saved.
 
 ## Step 3 - reconcile SWQA progress
 
-Start by considering **every baseline item**, then apply these rules within
-each topic:
+Start by considering **every baseline item and every active subitem from the
+user's latest weekly**, then apply these rules within each topic:
 
 | Item or topic | Treatment |
 |---|---|
@@ -163,12 +174,17 @@ each topic:
 | Fully completed before this reporting period | Remove |
 | Completed during this reporting period | Keep, with `- done` |
 | Development done but execution/review still pending | Keep when worked on this week; state the remaining step, not overall completion |
+| Pending child of a topic worked on this week, or explicitly confirmed by the user | Keep as an outstanding step; label any old percentage with its reporting date rather than claiming fresh progress |
 | Unknown progress or missing source | Do not invent progress; disclose coverage gaps |
 
 Prune empty headings. For example, omit an untouched STI subtree, not just
 its heading. An item saying `done, need to run` or `done, will send to review`
 is not fully complete. Such wording does not exempt an untouched topic from
-the omission rule.
+the omission rule. Reconcile child activities before omitting a subtree: API
+migration and API-integrity testing are distinct deliverables. Do not lose a
+pending test item just because its parent was summarized as migration work.
+Match these children to Jira before final pruning, not only after deciding
+which topics to retain. Work marked done last month still stays out.
 
 Infer matching and status without asking the user to fill routine gaps.
 Use explicit counts for percentages: `25 / 30 tests` supports approximately
@@ -272,10 +288,12 @@ URLs, branches, and issue matches are illustrative, not evidence for a real mail
 
 ## Step 5 - save a formatted draft
 
-Search Sent Items for an existing `Weekly - WW...` message to preserve the
-conversation **only**. Prefer the latest matching sent weekly; widen a
-bounded search if needed. Do not stop for an old date or a missing week.
-No match means a new mail, not a missing-input error.
+Search Sent Items for the user's own `weekly WW<n>Y<yy> Report` messages and
+legacy `Weekly - WW...` messages to preserve the conversation **only**.
+Prefer the latest matching sent weekly across both formats; widen a bounded
+search if needed. Reusing an old thread never changes the new subject format.
+Do not stop for an old date or a missing week. No match means a new mail, not
+a missing-input error.
 
 Read the applicable account signature files under
 `%APPDATA%\Microsoft\Signatures` each run: `Oren_Replay_message` for a reply,
@@ -294,7 +312,11 @@ Build an HTML fragment with encoded mail-derived text and `<span
 style="color:...">` around each status suffix. Render verified Jira keys and
 MR/PR/commit labels as real `<a href="...">...</a>` elements; Markdown notation
 is for the preview only. HTML-escape text, branch names, labels, and URL
-attribute values. Discover the tool schemas
+attribute values. The Outlook reply path must retain the existing HTML
+history, including styles, lists and links; never use escaped plain-text
+readback as a replacement for formatted history. When Outlook's native reply
+already supplies the correct signature, retain it rather than adding a second
+one, and verify it through readback. Discover the tool schemas
 before saving: new drafts need `html_body`; replies need `html_body` and
 explicit `to`, `cc`, `bcc` overrides. If schemas are stale, report that the
 Outlook MCP server must reload. Do not use direct COM or a plain-text fallback.
@@ -304,7 +326,7 @@ For an existing thread:
 ```text
 reply_to_message(
     entry_id="<existing weekly id>", body="<full preview>",
-    reply_all=True, send=False, subject="Weekly - WW<current><suffix>",
+    reply_all=True, send=False, subject="weekly WW<current>Y<yy> Report",
     html_body="<report and reply-signature fragment>",
     to="<resolved Ben address>; <resolved Ronen address>", cc="", bcc=""
 )
@@ -315,7 +337,7 @@ With no existing thread:
 ```text
 create_draft(
     to="<resolved Ben address>; <resolved Ronen address>",
-    subject="Weekly - WW<current>", body="<full preview>", cc="", bcc="",
+    subject="weekly WW<current>Y<yy> Report", body="<full preview>", cc="", bcc="",
     html_body="<report and new-message-signature fragment>"
 )
 ```

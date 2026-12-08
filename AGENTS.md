@@ -8,9 +8,9 @@ treated as **in-development** — iterate freely, and only promote items to the
 marketplace (see below) once they are stable and the user explicitly asks
 for that.
 
-## Three-repo model
+## Repository roles
 
-This workspace spans three repositories with distinct roles. Keep work in the
+This workspace contains repositories with distinct roles. Keep work in the
 repo that matches its purpose:
 
 1. **CCSystem** (this repo) — where all new/WIP Copilot skills, agents, and
@@ -27,6 +27,7 @@ repo that matches its purpose:
    ValidationCommon, etc.). It is unrelated to Copilot-tooling development;
    follow its own `AGENTS.md` when working there. Don't develop Copilot
    tooling inside it.
+4. **`build_src`** (git submodule) — Tavor Veloce build sources.
 
 ## Repo layout
 
@@ -53,6 +54,7 @@ repo that matches its purpose:
                   to recognize them)
 copilot-marketplace/  Submodule → published marketplace (finished product)
 ec_accurev_git/       Submodule → firmware/validation work repo
+build_src/           Submodule → Tavor Veloce build sources
 ```
 
 Keep this section in sync with `README.md`'s layout description if either
@@ -109,6 +111,7 @@ Declared in `.gitmodules`:
 |----------------------|--------|
 | `ec_accurev_git`      | `git@gitlab2.nuvoton.co.il:validation/ec_accurev_git.git` |
 | `copilot-marketplace` | `git@github:Ogoldste-ai/copilot-marketplace.git` |
+| `build_src`           | `git@gitlab2.nuvoton.co.il:tavor/veloce/build_src.git` |
 
 Common commands:
 

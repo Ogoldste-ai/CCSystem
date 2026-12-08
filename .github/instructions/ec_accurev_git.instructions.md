@@ -147,6 +147,46 @@ Key facts to keep in mind when reviewing Booter changes:
   Generated `SandBox/*` files are both committed and regenerated, so expect
   large/noisy diffs and watch for drift.
 
+## CI rule violations (all projects)
+
+- A new compiler warning rejects the merge (except
+  `L6304W: Duplicate input file`). Write code that compiles warning-free:
+  initialise variables, avoid unused variables/parameters, use explicit
+  casts for narrowing conversions, and match signed/unsigned types.
+- Build every affected project/chip/core configuration (for example
+  `Release`, `HostDebug`, `Pattern_HostDebug`, Core and Host) before pushing
+  and fix every warning your change introduces; do not suppress warnings
+  with pragmas or flags to hide them.
+- The MR pipeline counts rule occurrences per module and rejects the build
+  if a module's count is higher than the baseline
+  (`Rule Violation Found in <Module>: current X, prev: Y`).
+  - Scope: every `*.cpp` under `<Project>/Common`, `Modules`, `Patterns`,
+    `SWQA` (Project = EC, TPM, BMC). Module = folder after
+    `Modules`/`SWQA`/`Patterns`; everything else under `Common` is module
+    `Common`. Headers are not counted.
+  - Match = `\bNAME\s*\(` on raw text, so calls in comments, strings,
+    `#if 0` blocks and log arguments count too. `Delay (` with a space
+    matches; `MyDelay(` does not.
+- Chip access (enforced, rejects the build): `WRITE_REG`, `READ_REG`,
+  `SET_BIT_REG`, `CLEAR_BIT_REG`, `SET_FIELD_REG`, `CoreReadB/W/D`,
+  `CoreWriteB/W/D`, `MSG_TestCommand`. Only paths containing `ChipAPIs` are
+  exempt (not `APIsDebug` files).
+  - Do not call them from modules, patterns, SWQA or non-ChipAPIs `Common`
+    code. Call a wrapper in `<Project>/Common/ChipAPIs/` (for example
+    `PMC_*`, `SHA3_*`); if none exists, add one there (see the
+    `add-ec-source-file` skill for `.vcxitems` wiring).
+  - Delete commented-out or dead forbidden calls (`// WRITE_REG(...)`); they
+    still count.
+  - Moving a forbidden call to another module raises that module's count;
+    moving it into `ChipAPIs` removes it.
+- `Delay` / `Sleep` are counted per module but not enforced today (report
+  only, may become enforced). Prefer an existing poll-with-timeout helper
+  (for example in `Common/Booter/ToolsCommon.cpp`) over fixed waits, and
+  don't add new `Delay(`/`Sleep(` calls without need.
+- Do not "fix" a violation by editing baseline/expected outputs
+  (`baseline/Expected_pipeline_outputs/`) unless maintainers approved the
+  increase.
+
 ## Review checklist for this repo
 
 - Does a new/changed BMC module still match `Modules/BMC_template`

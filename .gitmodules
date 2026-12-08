@@ -10,3 +10,6 @@
 [submodule "EC_ACCUREV_GIT_AGENTS"]
 	path = EC_ACCUREV_GIT_AGENTS
 	url = git@github-nuvoton:nuvoton-IS00/EC_ACCUREV_GIT_AGENTS.git
+[submodule "build_src"]
+	path = build_src
+	url = git@gitlab2.nuvoton.co.il:tavor/veloce/build_src.git

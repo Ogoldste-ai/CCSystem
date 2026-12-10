@@ -102,6 +102,15 @@ changes.
 - **Work tasks** (firmware/validation, not Copilot tooling): do these in
   `ec_accurev_git`, following its own `AGENTS.md`. Keep CCSystem focused on
   Copilot tooling development only.
+- **Firmware branch switches:** Use `C:\CCSystem\ec_accurev_git`. Before
+  switching, verify the repository root and run
+  `git status --porcelain --untracked-files=normal` in that checkout.
+  If the check fails or shows changes, stop. Report the current branch,
+  requested branch, and blocker. Wait for explicit direction.
+  Do not switch branches, stash, commit, discard, or move the existing
+  changes, or create or reuse another worktree, branch, or clone as a workaround.
+  Before editing or committing firmware, verify that this exact checkout is
+  on the requested branch. A matching branch elsewhere is not sufficient.
 
 ## Submodules
 
@@ -130,44 +139,6 @@ git add copilot-marketplace   # or ec_accurev_git
 git commit -m "Bump <submodule> to latest"
 ```
 
-## Keep changes simple and focused On any code update
-
-- Implement only the requested behavior, with the smallest reasonable change
-  to the existing flow. Prefer clear, direct code over clever or compact code.
-- Reuse existing functions, helpers, scripts and execution paths before
-  introducing new files, classes, wrappers or abstractions.
-- Do not build a general-purpose framework, configurable pipeline or lifecycle
-  system for a single use case or hypothetical future requirements.
-- Keep the execution flow easy to follow from the entry point to the result.
-  A short main function is not a justification for spreading complexity across
-  many supporting files and classes.
-- Before adding files, classes or architectural layers not already agreed,
-  explain why existing code is insufficient and show the simpler alternative.
-  Obtain approval before proceeding. Apply the same rule before broadening
-  shared-code behavior or affecting unrelated modules.
-- Keep unrelated cleanup, renaming, file moves and formatting out of the
-  requested change. Propose them separately.
-- Preserve existing behavior, public entry points, automated test coverage and
-  necessary safety checks. Reduce unnecessary machinery, not required error
-  handling, resource ownership or bounded waits.
-- After implementing or modifying code, and before
-  `verification-before-completion` or any build/test verification, invoke the
-  `Shared_Anthropics_code_simplifier` skill on the changed code only. This
-  applies inside every skill/superpowers workflow too. It must preserve
-  behavior exactly and never authorizes a commit or push.
-
-## Code writing rules (C/C++)
-
-- Do not add unit tests unless explicitly requested by the user.
-- Follow the coding standards in the repository's `Docs\CodingStandards.cpp`
-  (in CCSystem: `C:\CCSystem\Docs\CodingStandards.cpp`).
-- Declare structs, classes, enums, defines and variable definitions in `.h`
-  files only. ("Struct" below also means "class".)
-- No hard-coded numbers (e.g. `0`, `0x05f00`); use `#define`s that describe
-  what the value means.
-- Document everything in `.h` files: (a) every function, (b) every enum,
-  struct and define, (c) every member of each struct.
-
 ## Security
 
 - **Never commit private keys or secrets.** `id_rsa`, `*.pem`, `*.key`, `.env`
@@ -185,4 +156,4 @@ condition applies:
 | `.github\instructions\manual_mode.instructions.md` | The user's message contains "manual mode": teach one command-line step at a time instead of executing. |
 | `.github\instructions\ec_accurev_git.instructions.md` | Working on anything under `ec_accurev_git/`. |
 | `.github\instructions\BMC_booter_sync_how_to_use.instructions.md` | Running or integrating a `nuvoton_tests` UART/run-all scenario with `--booter_sync`. |
-| `.github\instructions\function_design.instructions.md` | Writing or substantially modifying non-trivial code (C/C++, Python, PowerShell): outline helper signatures first, get approval, then implement one helper at a time. |
+| [Coding standards](.github/instructions/coding_standarts.instructions.md) | Before any code change. Includes general change rules, the function-design workflow, and C/C++ placement and style rules. |

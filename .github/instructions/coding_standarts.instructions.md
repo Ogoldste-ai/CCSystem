@@ -1,0 +1,87 @@
+---
+description: 'Coding standards: focused changes, function design and approval, and C/C++ file layout and style'
+applyTo: '**/*.{c,cpp,h,py,ps1}'
+---
+
+# Coding standards
+
+## Keep all code changes focused
+
+- Make the smallest change that addresses the request. Prefer clear, direct
+  code, reuse existing helpers and execution paths, and match the project's
+  conventions. Do not add frameworks, configurable pipelines, or lifecycle
+  systems for a single use case or hypothetical requirements.
+- Keep the flow easy to follow from entry point to result. Do not move
+  complexity into extra files just to shorten the entry point. Leave unrelated
+  cleanup, renames, moves, and formatting for a separate change.
+- Before adding a file, class, or layer that was not agreed, explain why the
+  existing code is insufficient, show the simpler alternative, and get
+  approval. Get approval before broadening shared behavior or affecting
+  unrelated modules.
+- Preserve intended behavior, public entry points, existing test coverage,
+  error handling, resource ownership, and bounded waits.
+- After changing code, invoke `Shared_Anthropics_code_simplifier` on the changed
+  code only, before `verification-before-completion` or any build or test check.
+  Preserve behavior exactly. This applies within skill workflows too and does
+  not authorize a commit or push.
+
+## Function design: C, C++, Python, and PowerShell
+
+- Give each function one responsibility and one level of abstraction. Aim
+  for about 30 lines, not a hard limit. Split at meaningful boundaries rather
+  than to meet a line count. Reuse existing helpers first; add plain functions
+  in the existing source file and avoid trivial one-use wrappers.
+- For non-trivial function work (roughly 40 or more new lines), present a
+  signature-only outline before implementing. List each helper's name,
+  parameters, return type, and purpose; show the top-level call sequence,
+  shared data, and who owns state and resources. Wait for approval.
+- After approval, implement one helper at a time. Simplify it as described
+  above, then build or check it before moving on.
+- The approval workflow does not apply to small fixes, one-line edits, or
+  [Manual Mode](manual_mode.instructions.md). Do not refactor unrelated code.
+
+## C/C++: headers and source files
+
+- Put `#define`s, type definitions (including structs, classes, and enums),
+  and function declarations in `.h` files. Put ordinary function bodies in
+  `.c` or `.cpp` files. For C declarations with no parameters, use `(void)`.
+- Keep local variables inside their functions. Define each shared global in
+  exactly one source file and declare it `extern` in the header.
+- Document every function, enum, struct, class, and `#define` in the header,
+  including each struct and class member. For functions, explain the purpose,
+  parameters, and return value as applicable.
+- Use descriptive `#define`s for numeric constants; do not hard-code numbers
+  (including `0` and raw hex values) at use sites.
+- Do not use lambdas; use named callbacks. Do not add unit tests unless
+  explicitly requested.
+
+## C/C++: naming and style
+
+- Use meaningful names, including for counters. Use a module prefix for
+  module functions (`Module_DoWork`), `lowerCamelCase` for locals, and `UpperCamelCase` for
+  globals. Use uppercase macro and typedef names, prefix enum members with
+  the enum name, and use uppercase hex digits. Use `bool`, not `BOOL`, and
+  test boolean conditions directly.
+- Assign explicit enum values when their numeric values matter. Use a final
+  count enumerator when a count is needed. Use the test template's exit codes
+  or a named enum when the template has none.
+- Include standard-library headers first, then other library headers, shared
+  project headers, and local headers. Keep the order consistent.
+- Use four-column tab stops, opening braces on their own line, one variable
+  per declaration, and `Type*` for pointer declarations. Align related
+  declarations for readability. Space operators, parenthesize complex
+  expressions, and wrap long lines.
+- Explain why a fixed delay is necessary and use the shortest justified wait.
+  Do not leave dead code commented out; use meaningful conditional guards
+  for code that is still needed.
+
+The [C/C++ style demonstration](../../Docs/CodingStandards.cpp) is illustrative.
+Where the example differs from these rules, follow this file.
+
+## Firmware validation
+
+In `ec_accurev_git`, use the project logging APIs, not direct stdout or stderr
+writes. Start validation tests with `LogHeader` and use the project's `PASS!`
+and `FAIL!` markers with `LogPass` and `LogError`, respectively.
+
+Also follow the [firmware build, CI, and hardware-access rules](ec_accurev_git.instructions.md).

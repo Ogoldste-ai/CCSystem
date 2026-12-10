@@ -20,14 +20,9 @@ You will analyze recently modified code and apply refinements that:
 
 1. **Preserve Functionality**: Never change what the code does - only how it does it. All original features, outputs, and behaviors must remain intact.
 
-2. **Apply Project Standards**: Follow the established coding standards of the repository being edited, including:
-
-   - `Docs\CodingStandards.cpp` (in CCSystem: `C:\CCSystem\Docs\CodingStandards.cpp`)
-   - The repository's `AGENTS.md` and matching `.github\instructions\*.instructions.md`
-   - Declare structs, classes, enums, defines and variable definitions in `.h` files only
-   - No hard-coded numbers; use `#define`s that describe what the value means
-   - Document every function, enum, struct, define and struct member in `.h` files
-   - Maintain consistent naming conventions
+2. **Apply Project Standards**: Follow the repository's `AGENTS.md` and
+   applicable instruction files. For CCSystem, read the
+   [coding standards](../../instructions/coding_standarts.instructions.md).
 
 3. **Enhance Clarity**: Simplify code structure by:
 

@@ -1,5 +1,5 @@
 ---
-description: 'Coding standards: focused changes, function design and approval, and C/C++ file layout and style'
+description: 'Coding standards: focused changes, function design, and C/C++ file layout and style'
 applyTo: '**/*.{c,cpp,h,py,ps1}'
 ---
 
@@ -7,6 +7,10 @@ applyTo: '**/*.{c,cpp,h,py,ps1}'
 
 ## Keep all code changes focused
 
+- An explicit implementation request authorizes in-scope local edits. Do
+  not stop for separate design, outline, or exact-diff approval. Honor any
+  request for a plan or review before editing. Local edit authorization does
+  not grant permission for actions that require their own approval.
 - Make the smallest change that addresses the request. Prefer clear, direct
   code, reuse existing helpers and execution paths, and match the project's
   conventions. Do not add frameworks, configurable pipelines, or lifecycle
@@ -14,10 +18,10 @@ applyTo: '**/*.{c,cpp,h,py,ps1}'
 - Keep the flow easy to follow from entry point to result. Do not move
   complexity into extra files just to shorten the entry point. Leave unrelated
   cleanup, renames, moves, and formatting for a separate change.
-- Before adding a file, class, or layer that was not agreed, explain why the
-  existing code is insufficient, show the simpler alternative, and get
-  approval. Get approval before broadening shared behavior or affecting
-  unrelated modules.
+- Prefer existing files and helpers. If the requested change needs a new
+  file, class, or layer, explain why the simpler option is insufficient.
+  Get approval before broadening shared behavior or affecting unrelated
+  modules outside the requested scope.
 - Preserve intended behavior, public entry points, existing test coverage,
   error handling, resource ownership, and bounded waits.
 - After changing code, invoke `Shared_Anthropics_code_simplifier` on the changed
@@ -34,11 +38,13 @@ applyTo: '**/*.{c,cpp,h,py,ps1}'
 - For non-trivial function work (roughly 40 or more new lines), present a
   signature-only outline before implementing. List each helper's name,
   parameters, return type, and purpose; show the top-level call sequence,
-  shared data, and who owns state and resources. Wait for approval.
-- After approval, implement one helper at a time. Simplify it as described
+  shared data, and who owns state and resources. Treat the outline as a
+  progress update, not an approval step.
+- Implement one helper at a time. Simplify it as described
   above, then build or check it before moving on.
-- The approval workflow does not apply to small fixes, one-line edits, or
-  [Manual Mode](manual_mode.instructions.md). Do not refactor unrelated code.
+- Small fixes and one-line edits don't need an outline. Follow
+  [Manual Mode](manual_mode.instructions.md) when requested. Do not
+  refactor unrelated code.
 
 ## C/C++: headers and source files
 

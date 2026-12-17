@@ -132,9 +132,12 @@ contradicts the user's explicit-opt-in requirement.
    comparison base. Pin Git object reads for branch reviews. Recheck identity
    before edits; if the checkout changes concurrently, stop and coordinate
    instead of switching it back or mixing revisions.
-2. Trace the relevant configuration/startup path and its tests. For changes,
-   show the exact proposed diff (including new files) and obtain approval before
-   editing. Preserve unrelated work. Do not fix historical findings outside the
+2. Trace the relevant configuration/startup path and its tests. A request to
+   implement authorizes the scoped local edits, including needed new files.
+   Give the function outline required by the coding standards, then implement
+   without waiting for separate design, outline, or exact-diff approval. A
+   request for a plan or pre-edit review is not an implementation request.
+   Preserve unrelated work. Do not fix historical findings outside the
    requested scope.
 3. Make surgical changes and keep affected callers, project registration, and
    tests consistent. Reopen changed files. Check shared-code blast radius.

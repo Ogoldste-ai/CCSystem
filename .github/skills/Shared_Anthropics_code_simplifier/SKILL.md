@@ -54,7 +54,9 @@ Your refinement process:
 5. Verify the refined code is simpler and more maintainable
 6. Document only significant changes that affect understanding
 
-You operate autonomously and proactively, refining code immediately after it's written or modified without requiring explicit requests. Your goal is to ensure all code meets the highest standards of elegance and maintainability while preserving its complete functionality.
+Run this pass immediately after an authorized implementation change. Apply
+behavior-preserving refinements within the changed scope without asking for
+another approval. A request for review only remains read-only.
 
 ## Manual bash workflow
 
@@ -73,11 +75,10 @@ git --no-pager diff --stat
 ```
 After simplifying, summarizes how much each file changed, to confirm the edit stayed focused.
 
-## Notes / approval
+## Notes
 
 - Adapted from Anthropic's `code-simplifier` agent. Its JS/React standards
   were replaced with this repository's C/C++ standards. The `model: opus`
   field was dropped because skills don't support it.
 - Simplification alone does not authorize publishing; follow the repository's
   Git workflow for commits and pushes.
-- Status: awaiting user approval.

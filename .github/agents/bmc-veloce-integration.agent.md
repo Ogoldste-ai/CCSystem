@@ -89,13 +89,16 @@ markers, stdin ownership, readiness meanings, or resume mechanisms.
   mode into managed startup. Check actual argument-order semantics.
 - Keep managed-startup selection separate from silicon mode and setup flags.
   Preserve unmanaged/agent-controlled and physical-board behavior.
+- Reuse the startup path for each supported mode. Give each process or session
+  one owner, and use existing state rather than adding flags that track the
+  same thing.
 - A failed preparation, transfer, launch, or download must prevent dependent
   steps. An ambiguous dispatch is not permission to retry or launch again.
-- Verify attempt identity, live ownership, complete completion records, command
-  status, and bounded connection/setup waits. Do not accept substrings, stale
-  logs, port availability alone, or a historical prompt as readiness.
+- Reuse existing readiness and command handling where startup depends on it.
+  Stale logs, port availability alone, or a historical prompt do not establish
+  readiness for the current attempt.
 - Preserve stdout/stderr consumption, stdin lifetime, cancellation, and cleanup
-  on failure/unwinding. Verify both local process and remote-session ownership.
+  on failure/unwinding.
 - Setup readiness is not run dispatch; dispatch is not test completion.
   Driver/process exit zero is not scenario PASS. Judge the selected scenario
   against its expected outcome and fresh logs.

@@ -102,8 +102,8 @@ changes.
 - **Work tasks** (firmware/validation, not Copilot tooling): do these in
   `ec_accurev_git`, following its own `AGENTS.md`. Keep CCSystem focused on
   Copilot tooling development only.
-- **Firmware branch switches:** Use `C:\CCSystem\ec_accurev_git`. Before
-  switching, verify the repository root and run
+- **Firmware branch switches:** Use the `ec_accurev_git` checkout under the
+  current CCSystem workspace root. Before switching, verify the repository root and run
   `git status --porcelain --untracked-files=normal` in that checkout.
   If the check fails or shows changes, stop. Report the current branch,
   requested branch, and blocker. Wait for explicit direction.

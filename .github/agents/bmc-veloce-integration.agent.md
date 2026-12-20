@@ -89,13 +89,16 @@ markers, stdin ownership, readiness meanings, or resume mechanisms.
   mode into managed startup. Check actual argument-order semantics.
 - Keep managed-startup selection separate from silicon mode and setup flags.
   Preserve unmanaged/agent-controlled and physical-board behavior.
+- Reuse the startup path for each supported mode. Give each process or session
+  one owner, and use existing state rather than adding flags that track the
+  same thing.
 - A failed preparation, transfer, launch, or download must prevent dependent
   steps. An ambiguous dispatch is not permission to retry or launch again.
-- Verify attempt identity, live ownership, complete completion records, command
-  status, and bounded connection/setup waits. Do not accept substrings, stale
-  logs, port availability alone, or a historical prompt as readiness.
+- Reuse existing readiness and command handling where startup depends on it.
+  Stale logs, port availability alone, or a historical prompt do not establish
+  readiness for the current attempt.
 - Preserve stdout/stderr consumption, stdin lifetime, cancellation, and cleanup
-  on failure/unwinding. Verify both local process and remote-session ownership.
+  on failure/unwinding.
 - Setup readiness is not run dispatch; dispatch is not test completion.
   Driver/process exit zero is not scenario PASS. Judge the selected scenario
   against its expected outcome and fresh logs.
@@ -132,9 +135,12 @@ contradicts the user's explicit-opt-in requirement.
    comparison base. Pin Git object reads for branch reviews. Recheck identity
    before edits; if the checkout changes concurrently, stop and coordinate
    instead of switching it back or mixing revisions.
-2. Trace the relevant configuration/startup path and its tests. For changes,
-   show the exact proposed diff (including new files) and obtain approval before
-   editing. Preserve unrelated work. Do not fix historical findings outside the
+2. Trace the relevant configuration/startup path and its tests. A request to
+   implement authorizes the scoped local edits, including needed new files.
+   Give the function outline required by the coding standards, then implement
+   without waiting for separate design, outline, or exact-diff approval. A
+   request for a plan or pre-edit review is not an implementation request.
+   Preserve unrelated work. Do not fix historical findings outside the
    requested scope.
 3. Make surgical changes and keep affected callers, project registration, and
    tests consistent. Reopen changed files. Check shared-code blast radius.

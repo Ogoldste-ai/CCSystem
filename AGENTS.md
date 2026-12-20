@@ -102,8 +102,8 @@ changes.
 - **Work tasks** (firmware/validation, not Copilot tooling): do these in
   `ec_accurev_git`, following its own `AGENTS.md`. Keep CCSystem focused on
   Copilot tooling development only.
-- **Firmware branch switches:** Use `C:\CCSystem\ec_accurev_git`. Before
-  switching, verify the repository root and run
+- **Firmware branch switches:** Use the `ec_accurev_git` checkout under the
+  current CCSystem workspace root. Before switching, verify the repository root and run
   `git status --porcelain --untracked-files=normal` in that checkout.
   If the check fails or shows changes, stop. Report the current branch,
   requested branch, and blocker. Wait for explicit direction.
@@ -157,3 +157,4 @@ condition applies:
 | `.github\instructions\ec_accurev_git.instructions.md` | Working on anything under `ec_accurev_git/`. |
 | `.github\instructions\BMC_booter_sync_how_to_use.instructions.md` | Running or integrating a `nuvoton_tests` UART/run-all scenario with `--booter_sync`. |
 | [Coding standards](.github/instructions/coding_standarts.instructions.md) | Before any code change. Includes general change rules, the function-design workflow, and C/C++ placement and style rules. |
+| [Bash coding standards](.github/instructions/bash_coding_standards.instructions.md) | When writing or editing Bash, or changing C++ that launches Bash for the BMC host. |

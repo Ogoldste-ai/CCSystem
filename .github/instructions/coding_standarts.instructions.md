@@ -1,5 +1,5 @@
 ---
-description: 'Coding standards: focused changes, function design and approval, and C/C++ file layout and style'
+description: 'Coding standards: focused changes, function design, and C/C++ file layout and style'
 applyTo: '**/*.{c,cpp,h,py,ps1}'
 ---
 
@@ -7,38 +7,60 @@ applyTo: '**/*.{c,cpp,h,py,ps1}'
 
 ## Keep all code changes focused
 
+- An explicit implementation request authorizes in-scope local edits. Do
+  not stop for separate design, outline, or exact-diff approval. Honor any
+  request for a plan or review before editing. Local edit authorization does
+  not grant permission for actions that require their own approval.
+- Before editing, read the implementation and its relevant callers. Search
+  the repository for similar code. Reuse an existing helper or execution path
+  when it fits; otherwise follow the local pattern and add only what is
+  missing. Review the final diff in the context of that call path.
 - Make the smallest change that addresses the request. Prefer clear, direct
-  code, reuse existing helpers and execution paths, and match the project's
-  conventions. Do not add frameworks, configurable pipelines, or lifecycle
-  systems for a single use case or hypothetical requirements.
+  code. Do not add frameworks, configurable pipelines, or lifecycle systems
+  for a single use case or hypothetical requirements.
+- Prefer replacing code over adding a parallel path. When no supported caller
+  needs the old path, remove it in the same change.
+- Add a helper, option, or fallback only when it solves a current problem.
+  If the requested change and existing supported behavior work without it,
+  leave it out.
 - Keep the flow easy to follow from entry point to result. Do not move
   complexity into extra files just to shorten the entry point. Leave unrelated
   cleanup, renames, moves, and formatting for a separate change.
-- Before adding a file, class, or layer that was not agreed, explain why the
-  existing code is insufficient, show the simpler alternative, and get
-  approval. Get approval before broadening shared behavior or affecting
-  unrelated modules.
-- Preserve intended behavior, public entry points, existing test coverage,
-  error handling, resource ownership, and bounded waits.
+- Prefer existing files and helpers. If the requested change needs a new
+  file, class, or layer, explain why the simpler option is insufficient.
+  Get approval before broadening shared behavior or affecting unrelated
+  modules outside the requested scope.
+- Preserve supported behavior, public entry points, and existing test coverage
+  unless the requested change calls for changing them.
+- Do not add argument or state checks by default. When validation is needed,
+  do it once at the relevant boundary and let internal helpers rely on
+  established preconditions. Prefer simpler code over extra guards for
+  unsupported use or hypothetical failures.
 - After changing code, invoke `Shared_Anthropics_code_simplifier` on the changed
   code only, before `verification-before-completion` or any build or test check.
-  Preserve behavior exactly. This applies within skill workflows too and does
-  not authorize a commit or push.
+  This applies within skill workflows too and does not authorize a commit or
+  push.
 
 ## Function design: C, C++, Python, and PowerShell
 
-- Give each function one responsibility and one level of abstraction. Aim
-  for about 30 lines, not a hard limit. Split at meaningful boundaries rather
-  than to meet a line count. Reuse existing helpers first; add plain functions
-  in the existing source file and avoid trivial one-use wrappers.
+- Give each function one responsibility and one level of abstraction. Keep a
+  clear top-to-bottom flow together; split at meaningful boundaries, not to
+  meet a line count. Reuse existing helpers first; add plain functions in the
+  existing source file and avoid trivial one-use wrappers.
 - For non-trivial function work (roughly 40 or more new lines), present a
   signature-only outline before implementing. List each helper's name,
   parameters, return type, and purpose; show the top-level call sequence,
-  shared data, and who owns state and resources. Wait for approval.
-- After approval, implement one helper at a time. Simplify it as described
+  shared data, and who owns state and resources. Treat the outline as a
+  progress update, not an approval step.
+- Implement one helper at a time. Simplify it as described
   above, then build or check it before moving on.
-- The approval workflow does not apply to small fixes, one-line edits, or
-  [Manual Mode](manual_mode.instructions.md). Do not refactor unrelated code.
+- Small fixes and one-line edits don't need an outline. Follow
+  [Manual Mode](manual_mode.instructions.md) when requested. Do not
+  refactor unrelated code.
+- In parenthesized function calls, put each argument on its own indented
+  line, starting on the line after `(`. Short, clear calls may stay on one
+  line. In a multiline braced initializer argument, put each entry on its
+  own indented line inside the braces.
 
 ## C/C++: headers and source files
 

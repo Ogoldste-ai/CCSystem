@@ -106,4 +106,18 @@ In `ec_accurev_git`, use the project logging APIs, not direct stdout or stderr
 writes. Start validation tests with `LogHeader` and use the project's `PASS!`
 and `FAIL!` markers with `LogPass` and `LogError`, respectively.
 
+For fixed-width unsigned integers in project-owned Core, Host, and shared
+C/C++ code, use `BYTE` (8-bit), `WORD` (16-bit), `DWORD` (32-bit), and `QWORD`
+(64-bit) instead of equivalent built-in unsigned types or `uintN_t` and
+`std::uintN_t` types. For example, use `DWORD`, not `unsigned int` or
+`std::uint32_t`, for a 32-bit unsigned value. Keep types required by external
+APIs: Windows `DWORD` is `unsigned long`, not `unsigned int`, even though both
+are 32-bit.
+
+Reuse the aliases from TestEC's `<tl_common.h>`; include it directly when only
+the types are needed. `<ARMM_CHATT.h>` includes it for Core code, and
+`<Test_if.h>` includes it for Host code. On Windows Host, `<windows.h>` also
+provides `BYTE`, `WORD`, and `DWORD` through `<minwindef.h>`; use TestEC for
+`QWORD`. Do not redeclare these aliases.
+
 Also follow the [firmware build, CI, and hardware-access rules](ec_accurev_git.instructions.md).

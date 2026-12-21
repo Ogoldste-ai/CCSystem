@@ -94,7 +94,7 @@ $env:GITLAB_ALLOW_WRITE = "1"    # only if you intend to post comments
 Requires Python 3.12 or newer. From this directory:
 
 ```powershell
-cd C:\ec_accurev_git\.github\skills\gitlab-mcp\server
+Set-Location -LiteralPath (Join-Path (& .\.github\scripts\Resolve-CCSystemPath.ps1) '.github\skills\gitlab-mcp\server')
 python -m pip install -e ".[test]"
 ```
 
@@ -226,7 +226,7 @@ registration so it inherits the saved environment variables.
 
 This server can be packaged as a Copilot plugin: it has a standalone skill,
 Python package metadata, console-script entry point, and no committed secrets.
-The current `copilot-marketplace` submodule already contains a
+The separate `copilot-marketplace` repository contains a
 `shared-skill-gitlab-mcp` plugin, but it is an older copy and does not include
 the newer tools in this development skill. When explicitly promoted, copy the
 completed skill/server—including `tools\Setup-GitLabReviewMcp.ps1`—into that

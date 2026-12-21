@@ -169,15 +169,15 @@ def make_client(directory=None, teams=None, allow_write=False):
 
 def test_find_free_slots_reports_unresolved_and_no_data():
     directory = {
-        "Dana": FakeRecipient("Dana Levi", day_status([(18, 19, "2")])),
+        "User Delta": FakeRecipient("User Delta", day_status([(18, 19, "2")])),
         "Ghost": FakeRecipient("Ghost", ""),
     }
     client, _, _ = make_client(directory)
     result = client.find_free_slots(
-        "Dana; Ghost; Nobody", "2030-01-06 09:00", "2030-01-06 12:00", limit=1
+        "User Delta; Ghost; Nobody", "2030-01-06 09:00", "2030-01-06 12:00", limit=1
     )
     assert result["slots"][0]["start"] == "2030-01-06T10:00"
-    assert result["checked"] == ["me", "Dana Levi"]
+    assert result["checked"] == ["me", "User Delta"]
     assert result["no_data"] == ["Ghost"]
     assert result["unresolved"] == ["Nobody"]
 
@@ -193,7 +193,7 @@ def test_find_free_slots_fails_loudly_without_any_data():
 def test_create_meeting_is_saved_unsent_with_teams_link_by_default():
     client, _, app = make_client(teams=lambda item: "https://teams.microsoft.com/meet/1")
     result = client.create_meeting(
-        "a@nuvoton.com", "Sync", "2030-01-06 10:00", optional_attendees="b@nuvoton.com"
+        "a@example.com", "Sync", "2030-01-06 10:00", optional_attendees="b@example.com"
     )
     assert result["sent"] is False
     assert result["teams_link"] == "https://teams.microsoft.com/meet/1"
@@ -207,7 +207,7 @@ def test_create_meeting_discards_the_item_if_teams_fails():
 
     client, _, app = make_client(teams=broken)
     with pytest.raises(OutlookUnavailableError):
-        client.create_meeting("a@nuvoton.com", "Sync", "2030-01-06 10:00")
+        client.create_meeting("a@example.com", "Sync", "2030-01-06 10:00")
     assert app.meeting.calls == ["close1"]
 
 
@@ -229,14 +229,14 @@ def test_sending_a_meeting_requires_write_access():
     client, config, app = make_client(teams=lambda item: "")
     create = server_tool(client, config, "create_meeting")
     with pytest.raises(OutlookWriteDisabledError):
-        create(attendees="a@nuvoton.com", subject="Sync", start="2030-01-06 10:00", send=True)
+        create(attendees="a@example.com", subject="Sync", start="2030-01-06 10:00", send=True)
     assert app.meeting.calls == []
 
 
 def test_unsent_meeting_needs_no_write_access():
     client, config, app = make_client(teams=lambda item: "")
     create = server_tool(client, config, "create_meeting")
-    result = create(attendees="a@nuvoton.com", subject="Sync", start="2030-01-06 10:00")
+    result = create(attendees="a@example.com", subject="Sync", start="2030-01-06 10:00")
     assert result["sent"] is False
 
 

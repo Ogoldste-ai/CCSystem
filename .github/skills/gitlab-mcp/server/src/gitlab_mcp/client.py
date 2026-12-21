@@ -377,7 +377,7 @@ class GitLabClient:
         `author` and `name_contains` accept comma-separated aliases and are matched
         case-insensitively. `author` only sees the tip commit, which is unreliable
         for ownership when someone else pushed the last merge, so combine it with
-        `name_contains` for branch-naming conventions such as `oren/...`.
+        `name_contains` for branch-naming conventions such as `USER/...`.
         """
         project_value = self._resolve_project_value(project)
         encoded = self._encode_project(project_value)

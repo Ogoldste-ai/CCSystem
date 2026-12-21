@@ -48,8 +48,10 @@ Find mail from **Merav Mazor** with subject pattern
 3. If both are missing, still compose from the other evidence, with a clear
    missing-reference note. Do not silently use an even older report.
 
-The verified location is `Inbox/Weekly` and sender is
-`Merav.Mazor@nuvoton.com`. Discover folders if that location has changed.
+Start in `Inbox/Weekly`. Resolve the reference sender by full name with
+`search_contacts` and use the exact SMTP address it returns. If the sender
+cannot be resolved unambiguously, flag the reference as unverified and
+continue with the other evidence. Discover folders if the location has changed.
 Use bounded received-date searches, but select by **subject week/year and
 sender**, not received date alone; reports may arrive late. Start with a
 30-day search, widen only when investigating delayed mail. Use
@@ -75,6 +77,10 @@ Preserve evidence identifiers, dates, source branches, and coverage gaps in
 session context; the mail itself is concise.
 
 **Git commits:**
+
+Use the current clone's `HOME_REPO` and `HOME_EC_ACCUREV_GIT_REPO` paths
+as described in [checkout path settings](../../instructions/checkout-paths.md).
+The script defaults to the firmware checkout in the clone containing it.
 
 ```powershell
 powershell.exe -NoProfile -File .github\skills\weekly-mail\scripts\Get-WeeklyActivity.ps1 -Days 7

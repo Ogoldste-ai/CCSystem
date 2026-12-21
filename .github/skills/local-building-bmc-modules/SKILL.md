@@ -5,7 +5,9 @@ description: Use when compiling a BMC module or BMC_template in ec_accurev_git w
 
 # Build BMC modules in ec_accurev_git
 
-1. Read `BMC\AGENTS.md`. Confirm the checkout, module, Win32 solution
+1. Resolve `HOME_EC_ACCUREV_GIT_REPO` for the current clone using
+   [checkout path settings](../../instructions/checkout-paths.md).
+   Read `BMC\AGENTS.md`. Confirm the checkout, module, Win32 solution
    configuration, and required targets. Check the module's `.sln` and Git
    status. Do not invoke MSBuild directly.
 2. From the firmware checkout, use the repository's incremental build task.

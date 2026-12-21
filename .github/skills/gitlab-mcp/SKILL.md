@@ -245,7 +245,7 @@ Stdio cannot be driven usefully by hand - there is no address to send requests
 to - so run it over HTTP instead:
 
 ```powershell
-cd C:\ec_accurev_git\.github\skills\gitlab-mcp\server
+Set-Location -LiteralPath (Join-Path (& .\.github\scripts\Resolve-CCSystemPath.ps1) '.github\skills\gitlab-mcp\server')
 
 $env:PYTHONPATH = "$PWD\src"
 $env:GITLAB_BASE_URL = "https://gitlab2.nuvoton.co.il/api/v4"

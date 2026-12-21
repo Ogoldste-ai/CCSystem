@@ -9,7 +9,7 @@ Trigger phrase: "build BMC on nuvo-win2"
 
 ## Purpose
 
-Use the existing Windows checkout at `C:\tmp\<remote-user>\CCSystem\ec_accurev_git`
+Use the existing Windows checkout selected via `NUVO_WIN2_EC_ACCUREV_GIT_REPO`
 and its `BMC\.vscode\BmcModuleTask.ps1`, the same entry point as the VS Code
 BMC build task. It loads `BmcModuleUtilities.ps1` itself. Do not copy or
 replace either script, invoke the helper or MSBuild directly, run `Host.exe`,
@@ -19,7 +19,8 @@ or start hardware tests or an emulator.
 
 1. **Confirm the target.** Resolve the saved `nuvo-win2` SSH alias and use its
    existing key with `BatchMode=yes`, strict host-key checking, and a connect
-   timeout. Confirm the remote account (`whoami.exe`), checkout path, branch,
+   timeout. Follow [checkout path settings](../../instructions/checkout-paths.md)
+   to resolve the remote account (`whoami.exe`) and checkout path. Confirm branch,
    SHA, and Git status. Read the remote `BMC\AGENTS.md`. Do not fetch, switch,
    or sync the checkout; confirm any revision mismatch or unexpected edits
    with the user. Confirm the requested module under `BMC\Modules`, its
@@ -93,15 +94,16 @@ outputs are needed.
 ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 nuvo-win2 -- 'whoami.exe'
 ```
 
-Confirms the remote account. Replace `REMOTE_USER` below with its username,
-and complete the read-only checkout and solution checks above before building.
+Confirms the remote account. Resolve `NUVO_WIN2_EC_ACCUREV_GIT_REPO` as above
+and replace `REMOTE_REPO` below with the verified absolute path without a
+trailing separator. Complete the read-only checkout and solution checks before building.
 
 ```bash
 logs=$(mktemp -d) || exit 1
 rc=0
 ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
   -o ServerAliveInterval=15 -o ServerAliveCountMax=2 nuvo-win2 -- \
-  'powershell.exe -NoProfile -NonInteractive -File C:\tmp\REMOTE_USER\CCSystem\ec_accurev_git\BMC\.vscode\BmcModuleTask.ps1 -Action BuildModuleConfiguration -WorkspaceFolder C:\tmp\REMOTE_USER\CCSystem\ec_accurev_git\BMC -Module BMC_template -Configuration M7_Release' \
+  'powershell.exe -NoProfile -NonInteractive -File "REMOTE_REPO\BMC\.vscode\BmcModuleTask.ps1" -Action BuildModuleConfiguration -WorkspaceFolder "REMOTE_REPO\BMC" -Module BMC_template -Configuration M7_Release' \
   >"$logs/build.stdout.txt" 2>"$logs/build.stderr.txt" || rc=$?
 printf '%s\n' "$rc" >"$logs/build.exit.txt"
 printf 'SSH exit=%s; logs=%s\n' "$rc" "$logs"
@@ -122,7 +124,7 @@ that the approved paths are gone before running the build command above.
 
 ```bash
 ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 nuvo-win2 -- \
-  'powershell.exe -NoProfile -NonInteractive -File C:\tmp\REMOTE_USER\CCSystem\ec_accurev_git\BMC\.vscode\BmcModuleTask.ps1 -Action ClearArtifacts -WorkspaceFolder C:\tmp\REMOTE_USER\CCSystem\ec_accurev_git\BMC -Module BMC_template'
+  'powershell.exe -NoProfile -NonInteractive -File "REMOTE_REPO\BMC\.vscode\BmcModuleTask.ps1" -Action ClearArtifacts -WorkspaceFolder "REMOTE_REPO\BMC" -Module BMC_template'
 ```
 
 Clears the reviewed module-wide artifacts, not just the M7 outputs, without

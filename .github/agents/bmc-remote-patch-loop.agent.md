@@ -31,8 +31,8 @@ commits or pushes.
    Do not modify credentials or SSH configuration.
 2. Verify the SSH account, actual `ec_accurev_git` Git root, branch, full HEAD,
    and staged, unstaged, and untracked state. On `nuvo-win2`,
-   `C:\tmp\<remote-user>\CCSystem\ec_accurev_git` is a candidate, not an
-   assumption. Confirm the module, solution configuration, and scope. Read
+   resolve `NUVO_WIN2_EC_ACCUREV_GIT_REPO` per [checkout path settings](../instructions/checkout-paths.md).
+   Confirm the module, solution configuration, and scope. Read
    the applicable firmware repository instructions and `BMC\AGENTS.md`.
    Do not switch, pull, or clean the remote checkout to make it match.
 
@@ -40,7 +40,8 @@ commits or pushes.
 
 ### Establish the local baseline
 
-1. Edit and build in the existing `C:\CCSystem\ec_accurev_git` checkout, or
+1. Edit and build in the existing `HOME_EC_ACCUREV_GIT_REPO` checkout for
+   this clone, resolved per the checkout path settings above, or
    another existing local checkout explicitly selected by the user. Do not
    create a temporary checkout or linked worktree unless the user explicitly
    requests one. Verify the local Git root, branch, full HEAD, and staged,

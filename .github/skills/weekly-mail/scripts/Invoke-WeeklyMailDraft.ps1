@@ -26,7 +26,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$WorkingDirectory = 'C:\CCSystem',
+    [string]$WorkingDirectory,
     [string]$LogDirectory = "$env:LOCALAPPDATA\weekly-mail\logs",
     [int]$KeepLogs = 12,
     [switch]$WhatIfPrompt
@@ -84,6 +84,10 @@ draft was created.
 if ($WhatIfPrompt) {
     Write-Host $prompt
     return
+}
+
+if (-not $WorkingDirectory) {
+    $WorkingDirectory = & (Join-Path $PSScriptRoot '..\..\..\scripts\Resolve-CCSystemPath.ps1')
 }
 
 if (-not (Test-Path $LogDirectory)) {

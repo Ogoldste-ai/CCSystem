@@ -71,7 +71,9 @@ the user explicitly asks you to notify someone.
 If the task needs something gitlab-review lacks (e.g. approve/unapprove an
 MR, add reviewers/labels, suggestion blocks, request changes, merge, MR
 update, line-range comments), **do not improvise**. Append an item to
-`C:\CCSystem\.github\agents\gitlab-reviewer.todo.md` (what was needed, why, which MR),
+`.github\agents\gitlab-reviewer.todo.md` under the current clone's resolved
+`HOME_REPO` (see [checkout path settings](../instructions/checkout-paths.md)).
+Record what was needed, why, and which MR;
 tell the user in one line, and continue with what is possible.
 
 ## Final report

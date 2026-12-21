@@ -59,7 +59,7 @@ This location is auto-discovered. Anywhere else, set `TEB_PYTHON32`.
 ### 2. Install
 
 ```powershell
-cd C:\CCSystem\.github\skills\teb-mcp\server
+Set-Location -LiteralPath (Join-Path (& .\.github\scripts\Resolve-CCSystemPath.ps1) '.github\skills\teb-mcp\server')
 pip install -e ".[test]"
 ```
 
@@ -103,7 +103,7 @@ Copilot CLI - `~\.copilot\mcp-config.json`:
 }
 ```
 
-VS Code - `.vscode\mcp.json`:
+VS Code - `.vscode\mcp.json` with the resolved `HOME_REPO` clone open as the workspace:
 
 ```json
 {
@@ -111,7 +111,7 @@ VS Code - `.vscode\mcp.json`:
     "teb": {
       "type": "stdio",
       "command": "teb-mcp",
-      "cwd": "${userHome}\\CCSystem\\.github\\skills\\teb-mcp\\server",
+      "cwd": "${workspaceFolder}\\.github\\skills\\teb-mcp\\server",
       "env": {
         "TEB_MODE": "virtual",
         "TEB_HOST": "cm1",
@@ -201,7 +201,7 @@ downloads - matching the sequence in that file.
 Stdio cannot be driven by hand, so use HTTP for troubleshooting:
 
 ```powershell
-cd C:\CCSystem\.github\skills\teb-mcp\server
+Set-Location -LiteralPath (Join-Path (& .\.github\scripts\Resolve-CCSystemPath.ps1) '.github\skills\teb-mcp\server')
 
 $env:PYTHONPATH = "$PWD\src"
 $env:TEB_HOST = "cm1"

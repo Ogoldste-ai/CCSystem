@@ -203,7 +203,7 @@ def smtp_from_display_name(text: str) -> str:
 
     Exchange-backed contacts store an unusable X500 DN in ``Email1Address`` and
     put the address in the display name instead, as
-    ``"IS10 Ran Bachinsky (ran.bachinsky@nuvoton.com)"``. In a corporate
+    ``"IS10 User Example (user.example@example.com)"``. In a corporate
     mailbox that is *every* saved contact, so without this the Contacts folder
     returns a list of names with no way to mail any of them.
     """
@@ -214,13 +214,13 @@ def smtp_from_display_name(text: str) -> str:
 def gal_probes(query: str) -> list[str]:
     """Spellings to try when resolving a name against the address book.
 
-    The GAL matches on *display name*, not on the mail alias: "Eran Raz"
-    resolves where "eran.raz" and "eran" both fail outright. Callers naturally
+    The GAL matches on *display name*, not on the mail alias: "User Epsilon"
+    resolves where "user.epsilon" and "user" both fail outright. Callers naturally
     type the alias - it is what they see in an address - so derive the spaced
     form as well.
 
-    Matching is case- and order-insensitive on the real object model ("eran raz"
-    and "Raz Eran" both resolve), so only the separators are worth varying;
+    Matching is case- and order-insensitive on the real object model ("user epsilon"
+    and "Epsilon User" both resolve), so only the separators are worth varying;
     case variants would be redundant probes.
     """
     raw = (query or "").strip()
@@ -229,7 +229,7 @@ def gal_probes(query: str) -> list[str]:
 
     if "@" in raw:
         # An address resolves directly. Splitting on dots would also wreck the
-        # domain ("nuvoton com"), so only the local part is worth respelling.
+        # domain ("example com"), so only the local part is worth respelling.
         local = raw.split("@", 1)[0]
         probes = [raw, re.sub(r"[._]+", " ", local).strip()]
     else:

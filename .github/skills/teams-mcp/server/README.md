@@ -6,7 +6,7 @@ one tool surface: Microsoft Graph (delegated) and a Power Automate file drop.
 ## Install
 
 ```powershell
-cd C:\CCSystem\.github\skills\teams-mcp\server
+Set-Location -LiteralPath (Join-Path (& .\.github\scripts\Resolve-CCSystemPath.ps1) '.github\skills\teams-mcp\server')
 pip install -e ".[test]"          # filedrop backend
 pip install -e ".[graph,test]"    # adds msal for the graph backend
 ```
@@ -131,9 +131,9 @@ the simpler format below:
 {
   "id": "1700000000000",
   "chatId": "19:abc...@thread.v2",
-  "chatName": "Shir Zamir",
-  "from": "Shir Zamir",
-  "fromEmail": "szamir@nuvoton.com",
+  "chatName": "User Alpha",
+  "from": "User Alpha",
+  "fromEmail": "user.alpha@example.com",
   "createdAt": "2026-09-10T10:00:00Z",
   "body": "<p>message html</p>"
 }
@@ -271,7 +271,7 @@ Revisit only if admin consent is refused outright *and* read-only triage is enou
 ## Tests
 
 ```powershell
-cd C:\CCSystem\.github\skills\teams-mcp\server
+Set-Location -LiteralPath (Join-Path (& .\.github\scripts\Resolve-CCSystemPath.ps1) '.github\skills\teams-mcp\server')
 python -m pytest -q
 ```
 

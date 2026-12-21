@@ -6,7 +6,9 @@ description: Use when the user wants to clean, build and run one ec_accurev_git 
 # Run one BMC module test on nuvo-win2
 
 Remote version of `local-running-bmc-module-test`. Same flow, executed over
-SSH in the existing `C:\tmp\<remote-user>\CCSystem\ec_accurev_git` checkout.
+SSH in the checkout verified by `local-nuvo-win2-bmc-build` using
+`NUVO_WIN2_EC_ACCUREV_GIT_REPO`. Replace `REMOTE_REPO` in both examples
+with that same verified absolute path, without a trailing separator.
 
 The user invoking this skill has already prepared any setup the test needs.
 Do not ask for run confirmation and do not add extra flags.
@@ -27,7 +29,7 @@ Do not ask for run confirmation and do not add extra flags.
 
    ```bash
    ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 nuvo-win2 -- \
-     'powershell.exe -NoProfile -NonInteractive -Command "Set-Location C:\tmp\REMOTE_USER\CCSystem\ec_accurev_git\BMC\Modules\BMC_template\host; .\Debug\host.exe -test_list; exit $LASTEXITCODE"'
+     "powershell.exe -NoProfile -NonInteractive -Command \"Set-Location -LiteralPath 'REMOTE_REPO\BMC\Modules\BMC_template\host' -ErrorAction Stop; .\Debug\host.exe -test_list; exit \$LASTEXITCODE\""
    ```
 
    Host resolves the core firmware (`..\core_*\Release\*.bin`) and `Logs\`
@@ -44,12 +46,12 @@ Do not ask for run confirmation and do not add extra flags.
    rc=0
    ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
      -o ServerAliveInterval=15 -o ServerAliveCountMax=2 nuvo-win2 -- \
-     'powershell.exe -NoProfile -NonInteractive -Command "Set-Location C:\tmp\REMOTE_USER\CCSystem\ec_accurev_git\BMC\Modules\BMC_template\host; .\Debug\host.exe -start_index N -end_index N; exit $LASTEXITCODE"' \
+     "powershell.exe -NoProfile -NonInteractive -Command \"Set-Location -LiteralPath 'REMOTE_REPO\BMC\Modules\BMC_template\host' -ErrorAction Stop; .\Debug\host.exe -start_index N -end_index N; exit \$LASTEXITCODE\"" \
      >"$logs/test.stdout.txt" 2>"$logs/test.stderr.txt" || rc=$?
    printf 'SSH exit=%s; logs=%s\n' "$rc" "$logs"
    ```
 
-   Replace `REMOTE_USER`, `BMC_template` and `N`. Flags take a **single
+   Replace `REMOTE_REPO`, `BMC_template` and `N`. Flags take a **single
    dash**; `--start_index` is rejected. `-start_index 0` would run all
    tests. Keep one SSH operation attached with a bounded wait. If SSH drops
    or times out, inspect the remote `host.exe` process and logs read-only

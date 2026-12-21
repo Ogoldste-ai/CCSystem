@@ -47,7 +47,7 @@ if (-not (Test-Path $script)) {
 $action = New-ScheduledTaskAction `
     -Execute 'powershell.exe' `
     -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$script`"" `
-    -WorkingDirectory 'C:\CCSystem'
+    -WorkingDirectory (& (Join-Path $PSScriptRoot '..\..\..\scripts\Resolve-CCSystemPath.ps1'))
 
 $trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Wednesday -At $Time
 

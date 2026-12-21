@@ -22,7 +22,7 @@ The trade-offs:
 ## Install
 
 ```powershell
-cd C:\ec_accurev_git\.github\skills\outlook-mcp\server
+Set-Location -LiteralPath (Join-Path (& .\.github\scripts\Resolve-CCSystemPath.ps1) '.github\skills\outlook-mcp\server')
 pip install -e .
 ```
 
@@ -68,8 +68,8 @@ Read:
   Two quirks of the real object model are handled here, and both are silent
   data-loss bugs if they are not:
 
-  - The GAL resolves on **display name**, not alias - `eran.raz` fails where
-    `Eran Raz` succeeds - so the spaced spelling is tried too and `matched`
+  - The GAL resolves on **display name**, not alias - `user.epsilon` fails where
+    `User Epsilon` succeeds - so the spaced spelling is tried too and `matched`
     reports which one worked.
   - Exchange-backed contacts put an unusable X500 DN in `Email1Address` and
     the real address in `Email1DisplayName`. In a corporate mailbox that is
@@ -295,7 +295,7 @@ about mail.
 ## Tests
 
 ```powershell
-cd C:\ec_accurev_git\.github\skills\outlook-mcp\server
+Set-Location -LiteralPath (Join-Path (& .\.github\scripts\Resolve-CCSystemPath.ps1) '.github\skills\outlook-mcp\server')
 python -m pytest -q
 ```
 

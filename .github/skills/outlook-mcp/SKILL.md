@@ -184,7 +184,7 @@ call errors. The server must be restarted/reloaded to pick up these tools.
   include `to`, `cc`, `bcc` and `body_format` for verification.
 - **Outlook signatures:** use the reply signature for replies and the
   new-message signature for new mail. The user's templates are
-  `Oren_Replay_message` and `Oren_New_message`, respectively, under
+  `USER_Replay_message` and `USER_New_message`, respectively, under
   `%APPDATA%\Microsoft\Signatures` (filenames may include an account suffix).
   Resolve the template for the sending account; ask if missing or ambiguous.
   For HTML replies, read the actual `.htm` signature and include its body
@@ -210,8 +210,8 @@ call errors. The server must be restarted/reloaded to pick up these tools.
   a colleague you have never mailed looks like they do not exist.
   `search_contacts` checks your Contacts folder and then the organisation's
   address book (GAL).
-- The GAL matches on **display name**, not alias: `eran.raz` and `eran` both
-  fail where `Eran Raz` resolves. The tool tries the spaced spelling for you
+- The GAL matches on **display name**, not alias: `user.epsilon` and `user` both
+  fail where `User Epsilon` resolves. The tool tries the spaced spelling for you
   and reports which one hit in `matched`.
 - **This reads real work email.** Customer, HR, legal and personal content all
   live here, and anything a tool returns enters model context. Prefer targeted

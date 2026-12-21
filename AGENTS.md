@@ -16,11 +16,11 @@ repo that matches its purpose:
 1. **CCSystem** (this repo) — where all new/WIP Copilot skills, agents, and
    MCP servers are authored and iterated on. This is the source of truth
    while something is under development.
-2. **`copilot-marketplace`** (git submodule) — the **published product**.
+2. **`copilot-marketplace`** (separate repository) — the **published product**.
    It is structured as a Copilot CLI plugin marketplace consumed by other
    repos. Only finished, stable items get promoted here as plugin packages,
    and **only when the user explicitly requests the promotion**. Do not do
-   exploratory/WIP development directly in this submodule, and do not
+   exploratory/WIP development directly in that repository, and do not
    promote items on your own initiative.
 3. **`ec_accurev_git`** (git submodule) — the **work repo** for actual
    firmware/validation engineering tasks (EC, BMC, SharedModules, TPM,
@@ -52,7 +52,6 @@ repo that matches its purpose:
 .github/agents/   Custom agent definitions, including the ilabu21 RAG
                   operator (must live under .github/ for the Copilot CLI
                   to recognize them)
-copilot-marketplace/  Submodule → published marketplace (finished product)
 ec_accurev_git/       Submodule → firmware/validation work repo
 build_src/           Submodule → Tavor Veloce build sources
 ```
@@ -62,6 +61,10 @@ changes.
 
 ## Workflow rules
 
+- **Checkout paths:** Follow [checkout path settings](.github/instructions/checkout-paths.md).
+  Resolve the current clone with `HOME_REPO` and `HOME_EC_ACCUREV_GIT_REPO`;
+  use `NUVO_WIN2_EC_ACCUREV_GIT_REPO` only for `nuvo-win2`. These are path
+  patterns, not directories to pass directly to commands.
 - **Adding a new skill / agent / MCP server**: build and iterate under
   `.github/skills/` or `.github/agents/` in CCSystem first. Don't add new,
   unproven items directly to `copilot-marketplace`.
@@ -89,7 +92,8 @@ changes.
   interruption, re-source, cleanup or a duplicate launch. CLI ready is not
   boot complete.
 - **Promoting something to the marketplace**: only do this when the user
-  explicitly requests it. When requested:
+  explicitly requests it. Use a separate marketplace checkout; it is not a
+  CCSystem submodule. When requested:
   1. Package it under `copilot-marketplace/plugins/<name>/`, with a
      `plugin.json` pointing at its `skills/` and/or `agents/` folder(s).
   2. Register the plugin in
@@ -98,7 +102,7 @@ changes.
      `copilot-marketplace/marketplace/skills_catalog.json` and
      `copilot-marketplace/marketplace/agent-catalog.json`.
   4. Follow `copilot-marketplace`'s own `.github/copilot-instructions.md`
-     for marketplace-specific conventions when editing inside that submodule.
+     for marketplace-specific conventions in that checkout.
 - **Work tasks** (firmware/validation, not Copilot tooling): do these in
   `ec_accurev_git`, following its own `AGENTS.md`. Keep CCSystem focused on
   Copilot tooling development only.
@@ -119,7 +123,6 @@ Declared in `.gitmodules`:
 | Path                 | Remote |
 |----------------------|--------|
 | `ec_accurev_git`      | `git@gitlab2.nuvoton.co.il:validation/ec_accurev_git.git` |
-| `copilot-marketplace` | `git@github:Ogoldste-ai/copilot-marketplace.git` |
 | `build_src`           | `git@gitlab2.nuvoton.co.il:tavor/veloce/build_src.git` |
 
 Common commands:
@@ -132,10 +135,10 @@ git clone --recurse-submodules <CCSystem-url>
 git submodule update --init --recursive
 
 # Pull the latest from a submodule's own remote (e.g. after upstream changes)
-git submodule update --remote copilot-marketplace
+git submodule update --remote ec_accurev_git
 
 # After updating a submodule's contents, commit the new pointer in CCSystem
-git add copilot-marketplace   # or ec_accurev_git
+git add ec_accurev_git
 git commit -m "Bump <submodule> to latest"
 ```
 

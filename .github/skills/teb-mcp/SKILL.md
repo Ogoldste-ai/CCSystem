@@ -83,7 +83,7 @@ on the strength of a symbol lookup.
 ### 3. Install the server
 
 ```powershell
-cd C:\CCSystem\.github\skills\teb-mcp\server
+Set-Location -LiteralPath (Join-Path (& .\.github\scripts\Resolve-CCSystemPath.ps1) '.github\skills\teb-mcp\server')
 pip install -e .
 ```
 

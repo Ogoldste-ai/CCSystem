@@ -367,7 +367,7 @@ def test_people_tools_explain_filedrop_directory_limit(config):
 
     async def run():
         with pytest.raises(ToolError, match="requires TEAMS_BACKEND=graph"):
-            await call(server, "search_people", query="gbarak")
+            await call(server, "search_people", query="user.beta")
         with pytest.raises(ToolError, match="requires TEAMS_BACKEND=graph"):
             await call(server, "start_chat", user_id="01234567-89ab-cdef-0123-456789abcdef")
 
@@ -391,9 +391,9 @@ def test_people_tools_forward_to_graph_backend(config, monkeypatch):
     server = build_server(config)
 
     async def run():
-        people = await call(server, "search_people", query="gbarak")
+        people = await call(server, "search_people", query="user.beta")
         chat = await call(server, "start_chat", user_id="person-1")
-        assert people == [{"id": "person-1", "query": "gbarak"}]
+        assert people == [{"id": "person-1", "query": "user.beta"}]
         assert chat == {"started": True, "user_id": "person-1"}
 
     asyncio.run(run())

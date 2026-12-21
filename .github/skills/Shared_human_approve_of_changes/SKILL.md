@@ -14,7 +14,9 @@ Trigger phrase: "Shared_human_approve_of_changes" / "human approve changes"
 
 ## Assistant workflow
 
-1. **Select the target.** Resolve the actual firmware checkout and read its
+1. **Select the target.** Resolve `HOME_EC_ACCUREV_GIT_REPO` for the
+   current clone using [checkout path settings](../../instructions/checkout-paths.md).
+   Verify the actual firmware checkout and read its
    applicable instructions. Inspect branch, HEAD, status and task changes;
    preserve unrelated and staged work. Use `ask_user` to select the project
    first: **EC, BMC or TPM**. Then discover that project's modules/solutions
@@ -77,21 +79,23 @@ Trigger phrase: "Shared_human_approve_of_changes" / "human approve changes"
 
 ## Manual Bash workflow
 
-These are examples for Bash on the Windows build machine, not authorization
-to execute them. Replace the checkout, module and configuration with the
-confirmed target. Follow the build skill's preflight and output checks.
+Run the examples from the current CCSystem clone root, using `pwsh.exe`
+from Bash on the Windows build machine. Replace the module and configuration
+with the confirmed target. Follow the build skill's preflight and output checks.
 
 ```bash
-pwsh.exe -NoProfile -Command 'Set-Location "C:\CCSystem\ec_accurev_git"; & ".\BMC\.vscode\BmcModuleTask.ps1" -Action BuildModuleConfiguration -WorkspaceFolder (Resolve-Path ".\BMC").Path -Module BMC_template -Configuration Release; exit $LASTEXITCODE'
+pwsh.exe -NoProfile -Command '$ErrorActionPreference = "Stop"; Set-Location -LiteralPath (& ".\.github\scripts\Resolve-CCSystemPath.ps1" -Firmware); & ".\BMC\.vscode\BmcModuleTask.ps1" -Action BuildModuleConfiguration -WorkspaceFolder (Resolve-Path ".\BMC").Path -Module BMC_template -Configuration Release; exit $LASTEXITCODE'
 ```
 
 Runs BMC's existing incremental build task and propagates its exit status.
 This is not an EC/TPM build command.
 
 ```bash
-git -C 'C:\CCSystem\ec_accurev_git' status --short
-git -C 'C:\CCSystem\ec_accurev_git' --no-pager diff
-git -C 'C:\CCSystem\ec_accurev_git' --no-pager diff --staged
+firmware=$(pwsh.exe -NoProfile -File '.\.github\scripts\Resolve-CCSystemPath.ps1' -Firmware) || exit 1
+firmware=${firmware%$'\r'}
+git -C "$firmware" status --short
+git -C "$firmware" --no-pager diff
+git -C "$firmware" --no-pager diff --staged
 ```
 
 Lists pending files and displays both diff layers. Read new files separately.

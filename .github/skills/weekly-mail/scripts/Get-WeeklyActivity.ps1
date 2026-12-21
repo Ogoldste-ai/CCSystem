@@ -11,15 +11,14 @@
     commits all landed in EC/Modules/I3C is what makes the mail write itself.
 
 .PARAMETER RepoPath
-    Repository to scan. Defaults to the ec_accurev_git work repo.
+    Repository to scan. Defaults to ec_accurev_git in this CCSystem clone.
 
 .PARAMETER Days
     How far back to look. Defaults to 7.
 
 .PARAMETER Author
     Author match passed to `git log --author` (a regex, so alternation works).
-    Defaults to the identities configured in git plus the local account name,
-    because this user commits under both ogoldste@ and oren.goldstein@.
+    Defaults to the identities configured in git plus the local account name.
 
 .PARAMETER IncludeMerges
     Keep merge commits. Off by default: "Merge branch 'x' into 'master'" is
@@ -30,7 +29,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$RepoPath = 'C:\CCSystem\ec_accurev_git',
+    [string]$RepoPath,
     [int]$Days = 7,
     [string]$Author = '',
     [switch]$IncludeMerges,
@@ -44,7 +43,7 @@ function Protect-Regex {
     <#
         Escape only what actually matters to git's POSIX extended regex.
         [regex]::Escape() is wrong here: it escapes spaces as '\ ', which
-        git does not accept, so "IS10 Oren Goldstein" silently matched nothing.
+        git does not accept; that would break author names containing spaces.
     #>
     param([string]$Value)
     return ($Value -replace '([.\[\]()*+?^$\\|{}])', '\$1')
@@ -60,8 +59,7 @@ function Get-AuthorPattern {
         $value = & git -C $Repo config $key 2>$null
         if ($LASTEXITCODE -eq 0 -and $value) { $parts.Add((Protect-Regex $value.Trim())) }
     }
-    # The local account name catches the short-form committer identity
-    # (ogoldste) that does not appear in user.email verbatim.
+    # The local account name also covers short aliases not present in user.email.
     if ($env:USERNAME) { $parts.Add((Protect-Regex $env:USERNAME)) }
 
     if ($parts.Count -eq 0) {
@@ -163,6 +161,10 @@ function Get-RepoActivity {
         })
     }
     return $commits.ToArray()
+}
+
+if (-not $RepoPath) {
+    $RepoPath = & (Join-Path $PSScriptRoot '..\..\..\scripts\Resolve-CCSystemPath.ps1') -Firmware
 }
 
 $pattern = Get-AuthorPattern -Repo $RepoPath

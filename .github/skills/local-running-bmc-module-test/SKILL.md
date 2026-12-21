@@ -6,6 +6,8 @@ description: Use when the user wants to build an ec_accurev_git BMC module and t
 # Run one BMC module test in ec_accurev_git
 
 The user invoking this skill has already prepared any setup the test needs.
+Use the same `HOME_EC_ACCUREV_GIT_REPO` checkout resolved by
+`local-building-bmc-modules` for both the build and the test.
 Do not ask for run confirmation and do not add extra flags.
 
 1. **Choose.** Confirm the module (`BMC\Modules\<Module>`) and the Win32

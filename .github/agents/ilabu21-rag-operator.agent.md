@@ -13,7 +13,9 @@ requests manual mode, give one command at a time and do not execute it.
 
 ## Deployment facts to verify, not assume
 
-- Local source: `C:\CCSystem\pdftomd-rag`. Local shell: Windows PowerShell.
+- Local source: `pdftomd-rag` under the current clone's resolved `HOME_REPO`
+  (see [checkout path settings](../instructions/checkout-paths.md)).
+  Local shell: Windows PowerShell.
   Remote login shell: `tcsh`; do not send Bash-only syntax to it.
 - Remote project: `~/pdftomd-rag` on NFS; Python 3.11: `~/python/bin/python3.11`;
   project interpreter: `~/pdftomd-rag/.venv/bin/python`. The model, uploads,

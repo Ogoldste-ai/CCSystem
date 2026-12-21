@@ -9,6 +9,8 @@ Nuvoton validation/firmware repository (GitLab:
 `validation/ec_accurev_git`), consumed by CCSystem as a git submodule. This
 is the **work repo** — do Copilot-tooling development in CCSystem (see
 [CCSystem's AGENTS.md](../../AGENTS.md)).
+Resolve the current clone's `HOME_EC_ACCUREV_GIT_REPO` per
+[checkout path settings](checkout-paths.md) before targeting a local checkout.
 
 Reviews here are usually **GitLab merge requests**: use the `gitlab-review`
 MCP tools (`resolve_project`, `get_merge_request`,

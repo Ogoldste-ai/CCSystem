@@ -33,8 +33,8 @@ The plugin manifest uses the marketplace's existing legacy format:
   "description": "A bundle of related skills",
   "version": "1.0.0",
   "author": {
-    "name": "Oren Goldstein",
-    "email": "oren.goldstein@nuvoton.com"
+    "name": "USER",
+    "email": "user@example.com"
   },
   "skills": "skills"
 }
@@ -72,7 +72,8 @@ does not load as a skill.
 
 ## Promote checklist (only on explicit request)
 
-These are manual steps, not an implemented packaging command:
+These are manual steps, not an implemented packaging command. Use a separate
+`copilot-marketplace` checkout; it is not a CCSystem submodule.
 
 1. Read `copilot-marketplace\.github\copilot-instructions.md`.
 2. Create `copilot-marketplace\plugins\<group>\skills\`. For each member listed

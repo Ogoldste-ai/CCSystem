@@ -142,7 +142,7 @@ class FakeAppointment:
         subject,
         start,
         duration=60,
-        organizer="Oren Goldstein",
+        organizer="USER",
         required=(),
         optional=(),
         location="",
@@ -168,8 +168,8 @@ class FakeAppointment:
         self.RequiredAttendees = ""
         self.OptionalAttendees = ""
         self.Recipients = FakeCollection(
-            [FakeRecipient(n, f"{n.lower()}@nuvoton.com", 1) for n in required]
-            + [FakeRecipient(n, f"{n.lower()}@nuvoton.com", 2) for n in optional]
+            [FakeRecipient(n, f"{n.lower()}@example.com", 1) for n in required]
+            + [FakeRecipient(n, f"{n.lower()}@example.com", 2) for n in optional]
         )
         self.Parent = None
 
@@ -330,7 +330,7 @@ class FakeNamespace:
         self._defaults = defaults or {}
         self._by_id = by_id or {}
         self._directory = directory or {}
-        self.Accounts = FakeCollection([type("Acct", (), {"SmtpAddress": "me@nuvoton.com"})()])
+        self.Accounts = FakeCollection([type("Acct", (), {"SmtpAddress": "me@example.com"})()])
 
     def CreateRecipient(self, name):
         return FakeRecipientResolver(name, self._directory)
@@ -369,24 +369,24 @@ def build_client(allow_write=False, allow_send=True, preview_chars=400):
         FakeMail(
             "id-1",
             "Build broke on master",
-            sender_name="Itamar Tamir",
-            smtp="itamar.tamir@nuvoton.com",
+            sender_name="User Beta",
+            smtp="user.beta@example.com",
             body="The pipeline is red.\n\nFrom: someone\n> old quoted stuff",
             received=datetime.now() - timedelta(hours=1),
             unread=True,
-            recipients=[FakeRecipient("Oren", "ogoldste@nuvoton.com", 1)],
+            recipients=[FakeRecipient("USER", "user@example.com", 1)],
             attachments=["log.txt"],
         ),
         FakeMail(
             "id-2",
             "Lunch?",
-            sender_name="Shir",
-            smtp="shir@nuvoton.com",
+            sender_name="User Gamma",
+            smtp="user.gamma@example.com",
             body="Are you free at 12?",
             received=datetime.now() - timedelta(days=10),
             recipients=[
-                FakeRecipient("Oren", "ogoldste@nuvoton.com", 1),
-                FakeRecipient("Team", "team@nuvoton.com", 2),
+                FakeRecipient("USER", "user@example.com", 1),
+                FakeRecipient("Team", "team@example.com", 2),
             ],
         ),
     ]
@@ -399,8 +399,8 @@ def build_client(allow_write=False, allow_send=True, preview_chars=400):
             "EC I3C design review",
             datetime.now() - timedelta(days=2),
             duration=90,
-            required=["Itamar"],
-            optional=["Shir"],
+            required=["User Beta"],
+            optional=["User Gamma"],
             location="Room 4",
             categories="EC, Review",
             body="Walk through the I3C host changes.",
@@ -437,8 +437,8 @@ def build_client(allow_write=False, allow_send=True, preview_chars=400):
     contact_items = [
         FakeContact(
             "contact-1",
-            "Itamar Tamir",
-            email="itamar.tamir@nuvoton.com",
+            "User Beta",
+            email="user.beta@example.com",
             company="Nuvoton",
             job_title="FW Engineer",
             mobile_phone="050-1111111",
@@ -446,15 +446,15 @@ def build_client(allow_write=False, allow_send=True, preview_chars=400):
         ),
         FakeContact(
             "contact-2",
-            "Dana Levi",
-            email="dana.levi@example.com",
+            "User Delta",
+            email="user.delta@example.com",
             company="Example Ltd",
         ),
         FakeContact(
             "contact-3",
             "Legacy Exchange Person",
             email="/O=NUVOTON/OU=EXCHANGE/CN=LEGACY",
-            email_display="IS10 Legacy Exchange Person (legacy.person@nuvoton.com)",
+            email_display="IS10 Legacy Exchange Person (legacy.person@example.com)",
         ),
         FakeContact(
             "contact-4",
@@ -463,39 +463,39 @@ def build_client(allow_write=False, allow_send=True, preview_chars=400):
         ),
         FakeContact(
             "contact-5",
-            "IS10 Ronen Boazi",
-            email="/O=NUVOTON/OU=EXCHANGE/CN=RBOAZI",
-            email_display="IS10 Ronen Boazi",
+            "IS10 User Zeta",
+            email="/O=NUVOTON/OU=EXCHANGE/CN=USERZETA",
+            email_display="IS10 User Zeta",
         ),
     ]
     contacts = FakeFolder("Contacts", items=contact_items)
     # Only the display name is a key, mirroring the real GAL.
     directory = {
-        "eran raz": FakeAddressEntry(
+        "user epsilon": FakeAddressEntry(
             "gal-1",
-            "IS50 Eran Raz",
-            "/O=NUVOTON/OU=EXCHANGE/CN=ERANRAZ",
+            "IS50 User Epsilon",
+            "/O=NUVOTON/OU=EXCHANGE/CN=USEREPSILON",
             FakeExchangeUser(
-                "IS50 Eran Raz",
-                "eran.raz@nuvoton.com",
+                "IS50 User Epsilon",
+                "user.epsilon@example.com",
                 job_title="HW Designer",
                 department="IS50",
             ),
         ),
-        "ronen boazi": FakeAddressEntry(
+        "user zeta": FakeAddressEntry(
             "gal-2",
-            "IS10 Ronen Boazi",
-            "ronen.boazi@nuvoton.com",
+            "IS10 User Zeta",
+            "user.zeta@example.com",
         ),
         # The directory key is the full display name, prefix and all - which is
         # exactly what a saved contact stores.
-        "is10 ronen boazi": FakeAddressEntry(
+        "is10 user zeta": FakeAddressEntry(
             "gal-2",
-            "IS10 Ronen Boazi",
-            "ronen.boazi@nuvoton.com",
+            "IS10 User Zeta",
+            "user.zeta@example.com",
         ),
     }
-    root = FakeFolder("me@nuvoton.com", children=[inbox, sent])
+    root = FakeFolder("me@example.com", children=[inbox, sent])
     namespace = FakeNamespace(
         [root],
         defaults={6: inbox, 5: sent, 16: FakeFolder("Drafts"), 9: calendar, 10: contacts},
@@ -788,15 +788,15 @@ def test_config_defaults_to_no_write(monkeypatch):
 def test_health_reports_stores_and_account():
     client, _, _ = build_client()
     info = client.health()
-    assert info["stores"] == ["me@nuvoton.com"]
-    assert info["default_account"] == "me@nuvoton.com"
+    assert info["stores"] == ["me@example.com"]
+    assert info["default_account"] == "me@example.com"
 
 
 def test_iter_folders_includes_nested_paths():
     client, _, _ = build_client()
     paths = [folder["path"] for folder in client.iter_folders()]
-    assert "me@nuvoton.com/Inbox" in paths
-    assert "me@nuvoton.com/Inbox/Projects" in paths
+    assert "me@example.com/Inbox" in paths
+    assert "me@example.com/Inbox/Projects" in paths
 
 
 def test_iter_folders_reports_unread_counts():
@@ -819,7 +819,7 @@ def test_resolve_folder_finds_a_nested_path_with_either_slash():
 
 def test_resolve_folder_accepts_a_store_prefixed_path():
     client, _, _ = build_client()
-    assert client.resolve_folder("me@nuvoton.com/Inbox/Projects").Name == "Projects"
+    assert client.resolve_folder("me@example.com/Inbox/Projects").Name == "Projects"
 
 
 def test_resolve_folder_error_points_at_list_folders():
@@ -832,15 +832,15 @@ def test_resolve_folder_error_points_at_list_folders():
 def test_sender_email_prefers_smtp_over_the_exchange_dn():
     client, _, _ = build_client()
     raw = client.list_raw(limit=10)[0]
-    assert raw["sender_email"] == "itamar.tamir@nuvoton.com"
+    assert raw["sender_email"] == "user.beta@example.com"
     assert "EXCH" not in raw["sender_email"]
 
 
 def test_recipients_are_split_into_to_and_cc():
     client, _, _ = build_client()
     lunch = next(r for r in client.list_raw(limit=10) if r["subject"] == "Lunch?")
-    assert any("ogoldste@nuvoton.com" in entry for entry in lunch["to"])
-    assert any("team@nuvoton.com" in entry for entry in lunch["cc"])
+    assert any("user@example.com" in entry for entry in lunch["to"])
+    assert any("team@example.com" in entry for entry in lunch["cc"])
 
 
 def test_list_raw_sorts_newest_first():
@@ -867,7 +867,7 @@ def test_list_raw_filters_by_subject_substring():
 
 def test_list_raw_filters_by_sender_substring():
     client, _, _ = build_client()
-    results = client.list_raw(limit=10, from_contains="itamar")
+    results = client.list_raw(limit=10, from_contains="user.beta")
     assert [raw["subject"] for raw in results] == ["Build broke on master"]
 
 
@@ -1028,8 +1028,8 @@ def test_list_events_shapes_attendees_and_categories():
     event = next(
         e for e in client.list_events(days_back=7) if e["subject"] == "EC I3C design review"
     )
-    assert event["required"] == ["Itamar"]
-    assert event["optional"] == ["Shir"]
+    assert event["required"] == ["User Beta"]
+    assert event["optional"] == ["User Gamma"]
     assert event["categories"] == ["EC", "Review"]
     assert event["location"] == "Room 4"
     assert event["duration_minutes"] == 90
@@ -1170,7 +1170,7 @@ def test_list_messages_caps_recipients_but_get_message_does_not():
     client, config, _ = build_client()
     item = client.namespace.GetItemFromID("id-2")
     item.Recipients = FakeCollection(
-        [FakeRecipient(f"P{n}", f"p{n}@nuvoton.com", 1) for n in range(40)]
+        [FakeRecipient(f"P{n}", f"p{n}@example.com", 1) for n in range(40)]
     )
     config.list_recipients = 3
     tools = tools_of(build_server(config, client))
@@ -1191,7 +1191,7 @@ def test_search_matches_subject_or_sender():
     client, config, _ = build_client()
     tools = tools_of(build_server(config, client))
     assert tools["search_messages"]("lunch")[0]["subject"] == "Lunch?"
-    assert tools["search_messages"]("itamar")[0]["subject"] == "Build broke on master"
+    assert tools["search_messages"]("user.beta")[0]["subject"] == "Build broke on master"
 
 
 def test_search_rejects_an_empty_query():
@@ -1219,7 +1219,7 @@ def test_html_create_draft_saves_without_sending():
     client, config, app = build_client(allow_write=False)
     html = '<p>Report <span style="color:#4EA72E">- done</span></p>'
     result = tools_of(build_server(config, client))["create_draft"](
-        "ben@example.com; ronen@example.com", "Weekly - WW01", "Report - done",
+        "user1@example.com; user2@example.com", "Weekly - WW01", "Report - done",
         html_body=html,
     )
     draft = app.created[0]
@@ -1228,7 +1228,7 @@ def test_html_create_draft_saves_without_sending():
     assert result["body_format"] == "html"
     assert draft.BodyFormat == 2
     assert draft.HTMLBody.count(html) == 1
-    assert draft.To == "ben@example.com; ronen@example.com"
+    assert draft.To == "user1@example.com; user2@example.com"
     assert draft.CC == draft.BCC == ""
 
 
@@ -1315,10 +1315,10 @@ def test_reply_recipient_overrides_replace_inherited_distribution():
     result = tools_of(build_server(config, client))["reply_to_message"](
         "id-1", "Weekly report", reply_all=True,
         html_body="<p>Weekly report</p>",
-        to="ben@example.com, ronen@example.com", cc="", bcc="",
+        to="user1@example.com, user2@example.com", cc="", bcc="",
     )
     draft = original.last_reply
-    assert draft.To == "ben@example.com; ronen@example.com"
+    assert draft.To == "user1@example.com; user2@example.com"
     assert draft.CC == draft.BCC == ""
     assert "&gt; original text" in draft.HTMLBody
     assert result["saved"] and not result["sent"]
@@ -1361,7 +1361,7 @@ def test_html_reply_cannot_bypass_send_permission():
     with pytest.raises(OutlookWriteDisabledError):
         tools_of(build_server(config, client))["reply_to_message"](
             "id-1", "text", send=True, html_body="<p>text</p>",
-            to="ben@example.com", cc="", bcc="",
+            to="user1@example.com", cc="", bcc="",
         )
     assert not hasattr(original, "last_reply")
 
@@ -1623,7 +1623,7 @@ def test_send_mail_rejects_empty_recipients_and_body():
 def _folder_client(items, allow_write=False):
     """A client over one Inbox built from `items` in the given order."""
     inbox = FakeFolder("Inbox", items=items)
-    root = FakeFolder("me@nuvoton.com", children=[inbox])
+    root = FakeFolder("me@example.com", children=[inbox])
     namespace = FakeNamespace(
         [root],
         defaults={6: inbox, 5: FakeFolder("Sent Items"), 16: FakeFolder("Drafts")},
@@ -1708,7 +1708,7 @@ def test_quoted_history_needs_a_real_attribution_not_a_bare_on():
 
 
 def test_quoted_history_still_cuts_a_genuine_attribution():
-    text = "Short answer.\nOn Mon, 8 Sep 2026 at 10:22, Arnon wrote:\n> the original"
+    text = "Short answer.\nOn Mon, 8 Sep 2026 at 10:22, USER wrote:\n> the original"
     assert strip_quoted_history(text) == "Short answer."
 
 
@@ -1725,24 +1725,24 @@ def test_scan_hint_names_max_results_when_that_is_the_real_cap():
 
 
 def test_gal_probes_derives_the_display_name_from_an_alias():
-    # The exact failure that motivated this: the GAL knows "Eran Raz", never
-    # "eran.raz".
-    assert gal_probes("eran.raz") == ["eran.raz", "eran raz"]
+    # The exact failure that motivated this: the GAL knows "User Epsilon", never
+    # "user.epsilon".
+    assert gal_probes("user.epsilon") == ["user.epsilon", "user epsilon"]
 
 
 def test_gal_probes_does_not_add_a_redundant_case_variant():
-    # Resolution is case-insensitive, so "Eran Raz" would be a wasted probe.
-    assert gal_probes("eran raz") == ["eran raz"]
+    # Resolution is case-insensitive, so "User Epsilon" would be a wasted probe.
+    assert gal_probes("user epsilon") == ["user epsilon"]
 
 
 def test_gal_probes_leaves_a_proper_display_name_alone():
-    assert gal_probes("Eran Raz") == ["Eran Raz"]
+    assert gal_probes("User Epsilon") == ["User Epsilon"]
 
 
 def test_gal_probes_does_not_mangle_a_domain():
-    probes = gal_probes("oren.goldstein@nuvoton.com")
-    assert probes[0] == "oren.goldstein@nuvoton.com"
-    assert not any("nuvoton com" in p for p in probes)
+    probes = gal_probes("user.alpha@example.com")
+    assert probes[0] == "user.alpha@example.com"
+    assert not any("example com" in p for p in probes)
 
 
 def test_gal_probes_of_blank_is_empty():
@@ -1751,16 +1751,16 @@ def test_gal_probes_of_blank_is_empty():
 
 def test_list_contacts_matches_on_name():
     client, _, _ = build_client()
-    found = client.list_contacts("itamar")
-    assert [c["name"] for c in found] == ["Itamar Tamir"]
-    assert found[0]["emails"] == ["itamar.tamir@nuvoton.com"]
+    found = client.list_contacts("user.beta")
+    assert [c["name"] for c in found] == ["User Beta"]
+    assert found[0]["emails"] == ["user.beta@example.com"]
     assert found[0]["source"] == "contacts"
 
 
 def test_list_contacts_matches_on_company_and_job_title():
     client, _, _ = build_client()
-    assert [c["name"] for c in client.list_contacts("Example Ltd")] == ["Dana Levi"]
-    assert [c["name"] for c in client.list_contacts("FW Engineer")] == ["Itamar Tamir"]
+    assert [c["name"] for c in client.list_contacts("Example Ltd")] == ["User Delta"]
+    assert [c["name"] for c in client.list_contacts("FW Engineer")] == ["User Beta"]
 
 
 def test_list_contacts_recovers_the_smtp_from_an_exchange_display_name():
@@ -1768,7 +1768,7 @@ def test_list_contacts_recovers_the_smtp_from_an_exchange_display_name():
     # the address field, the real address only in the display name.
     client, _, _ = build_client()
     found = client.list_contacts("Legacy")
-    assert found[0]["emails"] == ["legacy.person@nuvoton.com"]
+    assert found[0]["emails"] == ["legacy.person@example.com"]
 
 
 def test_list_contacts_leaves_emails_empty_when_nothing_is_mailable():
@@ -1785,8 +1785,8 @@ def test_list_contacts_asks_the_directory_when_the_item_has_no_address():
     # X500 DN plus a bare display name - the address exists nowhere on the
     # contact itself, only in the GAL.
     client, _, _ = build_client()
-    found = client.list_contacts("IS10 Ronen Boazi")
-    assert found[0]["emails"] == ["ronen.boazi@nuvoton.com"]
+    found = client.list_contacts("IS10 User Zeta")
+    assert found[0]["emails"] == ["user.zeta@example.com"]
     # Still reported as a saved contact, since that is where it was found.
     assert found[0]["source"] == "contacts"
 
@@ -1798,23 +1798,23 @@ def test_list_contacts_without_a_query_returns_everyone():
 
 def test_resolve_gal_finds_a_colleague_from_the_alias():
     client, _, _ = build_client()
-    found = client.resolve_gal("eran.raz")
-    assert found[0]["emails"] == ["eran.raz@nuvoton.com"]
+    found = client.resolve_gal("user.epsilon")
+    assert found[0]["emails"] == ["user.epsilon@example.com"]
     assert found[0]["source"] == "gal"
     # Reports the spelling that actually worked, not the one asked for.
-    assert found[0]["matched"] == "eran raz"
+    assert found[0]["matched"] == "user epsilon"
     assert found[0]["job_title"] == "HW Designer"
 
 
 def test_resolve_gal_prefers_smtp_over_the_x500_dn():
     client, _, _ = build_client()
-    assert client.resolve_gal("Eran Raz")[0]["emails"] == ["eran.raz@nuvoton.com"]
+    assert client.resolve_gal("User Epsilon")[0]["emails"] == ["user.epsilon@example.com"]
 
 
 def test_resolve_gal_handles_an_entry_without_an_exchange_user():
     client, _, _ = build_client()
-    found = client.resolve_gal("ronen.boazi")
-    assert found[0]["emails"] == ["ronen.boazi@nuvoton.com"]
+    found = client.resolve_gal("user.zeta")
+    assert found[0]["emails"] == ["user.zeta@example.com"]
 
 
 def test_resolve_gal_returns_nothing_for_an_unknown_name():
@@ -1824,26 +1824,26 @@ def test_resolve_gal_returns_nothing_for_an_unknown_name():
 
 def test_search_contacts_falls_back_to_the_gal():
     client, _, _ = build_client()
-    # Eran is not in Contacts at all - only the directory knows him.
-    found = client.search_contacts("eran.raz")
+    # User Epsilon is not in Contacts at all - only the directory knows him.
+    found = client.search_contacts("user.epsilon")
     assert [c["source"] for c in found] == ["gal"]
 
 
 def test_search_contacts_prefers_a_saved_contact_over_the_gal():
     client, _, _ = build_client()
-    found = client.search_contacts("itamar")
+    found = client.search_contacts("user.beta")
     assert found[0]["source"] == "contacts"
 
 
 def test_search_contacts_can_stay_out_of_the_gal():
     client, _, _ = build_client()
-    assert client.search_contacts("eran.raz", include_gal=False) == []
+    assert client.search_contacts("user.epsilon", include_gal=False) == []
 
 
 def test_search_contacts_deduplicates_by_address():
     client, _, _ = build_client()
-    found = client.search_contacts("ronen.boazi")
-    assert len([c for c in found if "ronen.boazi@nuvoton.com" in c["emails"]]) == 1
+    found = client.search_contacts("user.zeta")
+    assert len([c for c in found if "user.zeta@example.com" in c["emails"]]) == 1
 
 
 def test_search_contacts_respects_the_limit():
@@ -1853,9 +1853,9 @@ def test_search_contacts_respects_the_limit():
 
 def test_search_contacts_tool_shapes_the_result():
     client, config, _ = build_client()
-    found = tools_of(build_server(config, client))["search_contacts"](query="eran.raz")
-    assert found[0]["name"] == "IS50 Eran Raz"
-    assert found[0]["emails"] == ["eran.raz@nuvoton.com"]
+    found = tools_of(build_server(config, client))["search_contacts"](query="user.epsilon")
+    assert found[0]["name"] == "IS50 User Epsilon"
+    assert found[0]["emails"] == ["user.epsilon@example.com"]
     assert found[0]["department"] == "IS50"
     # Empty optional fields are omitted rather than returned blank.
     assert "business_phone" not in found[0]

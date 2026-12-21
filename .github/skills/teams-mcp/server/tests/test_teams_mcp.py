@@ -157,15 +157,15 @@ def test_filedrop_parses_camel_case_flow_output(tmp_path):
         {
             "id": "1",
             "chatId": "chat-a",
-            "from": "Shir Zamir",
-            "fromEmail": "szamir@nuvoton.com",
+            "from": "User Alpha",
+            "fromEmail": "user.alpha@example.com",
             "createdAt": "2026-09-10T10:00:00Z",
             "body": "<p>ping</p>",
         },
     )
     messages = FileDropBackend(config).fetch_messages("chat-a")
     assert len(messages) == 1
-    assert messages[0].sender == "Shir Zamir"
+    assert messages[0].sender == "User Alpha"
     assert messages[0].body == "ping"
 
 
@@ -354,7 +354,7 @@ def test_graph_list_chats_normalises_payload(tmp_path):
                         "topic": "",
                         "chatType": "oneOnOne",
                         "lastUpdatedDateTime": "2026-09-10T10:00:00Z",
-                        "members": [{"displayName": "Shir Zamir"}],
+                        "members": [{"displayName": "User Alpha"}],
                     }
                 ]
             },
@@ -363,7 +363,7 @@ def test_graph_list_chats_normalises_payload(tmp_path):
     backend, _ = graph_backend(tmp_path, routes)
     chats = backend.list_chats()
     assert chats[0].id == "19:abc"
-    assert chats[0].display_name() == "Shir Zamir"
+    assert chats[0].display_name() == "User Alpha"
 
 
 def test_graph_fetch_recent_uses_last_message_preview(tmp_path):
@@ -375,11 +375,11 @@ def test_graph_fetch_recent_uses_last_message_preview(tmp_path):
                     {
                         "id": "19:abc",
                         "chatType": "oneOnOne",
-                        "members": [{"displayName": "Shir Zamir"}],
+                        "members": [{"displayName": "User Alpha"}],
                         "lastMessagePreview": {
                             "id": "m9",
                             "createdDateTime": "2026-09-10T12:00:00Z",
-                            "from": {"user": {"displayName": "Shir Zamir"}},
+                            "from": {"user": {"displayName": "User Alpha"}},
                             "body": {"contentType": "html", "content": "<p>hi</p>"},
                         },
                     }
@@ -460,9 +460,9 @@ def test_graph_search_people_uses_directory_search(tmp_path):
                 "value": [
                     {
                         "id": "01234567-89ab-cdef-0123-456789abcdef",
-                        "displayName": "Gal Barak",
-                        "userPrincipalName": "gbarak@nuvoton.com",
-                        "mail": "gbarak@nuvoton.com",
+                        "displayName": "User Beta",
+                        "userPrincipalName": "user.beta@example.com",
+                        "mail": "user.beta@example.com",
                     }
                 ]
             },
@@ -472,20 +472,20 @@ def test_graph_search_people_uses_directory_search(tmp_path):
     requested_scopes = []
     backend._acquire_token = lambda scopes: requested_scopes.extend(scopes) or "fake-token"
 
-    people = backend.search_people("gbarak", limit=7)
+    people = backend.search_people("user.beta", limit=7)
 
     assert people == [
         {
             "id": "01234567-89ab-cdef-0123-456789abcdef",
-            "display_name": "Gal Barak",
-            "user_principal_name": "gbarak@nuvoton.com",
-            "mail": "gbarak@nuvoton.com",
+            "display_name": "User Beta",
+            "user_principal_name": "user.beta@example.com",
+            "mail": "user.beta@example.com",
         }
     ]
     assert requested_scopes == ["User.ReadBasic.All"]
     method, path, kwargs = http.calls[0]
     assert (method, path) == ("GET", "/users")
-    assert kwargs["params"]["$search"] == '"displayName:gbarak" OR "mail:gbarak"'
+    assert kwargs["params"]["$search"] == '"displayName:user.beta" OR "mail:user.beta"'
     assert kwargs["params"]["$top"] == 7
     assert kwargs["headers"]["ConsistencyLevel"] == "eventual"
 

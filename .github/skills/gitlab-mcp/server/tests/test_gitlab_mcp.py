@@ -68,7 +68,7 @@ class FakeHttpClient:
         self.files = files
 
         if path == "/user":
-            return FakeResponse({"id": 7, "username": "ogoldste", "name": "Oren Goldstein"})
+            return FakeResponse({"id": 7, "username": "USER", "name": "USER"})
         if path == PROJECT:
             return FakeResponse(
                 {
@@ -258,8 +258,8 @@ class FakeHttpClient:
                         "commit": {
                             "short_id": "ccc333",
                             "title": "Tip",
-                            "author_name": "Oren Goldstein",
-                            "author_email": "ogoldste@example.com",
+                            "author_name": "USER",
+                            "author_email": "USER@example.com",
                             "committed_date": "2026-09-20T10:00:00Z",
                         },
                     }
@@ -289,8 +289,8 @@ class FakeHttpClient:
                         "commit": {
                             "short_id": "bbb222",
                             "title": "Boot work",
-                            "author_name": "Oren Goldstein",
-                            "author_email": "ogoldste@example.com",
+                            "author_name": "USER",
+                            "author_email": "USER@example.com",
                             "committed_date": "2026-09-01T10:00:00Z",
                         },
                     },
@@ -309,7 +309,7 @@ class FakeHttpClient:
                     "title": body.get("title"),
                     "description": body.get("description"),
                     "state": "opened",
-                    "author": {"username": "ogoldste"},
+                    "author": {"username": "USER"},
                     "assignees": [{"username": "itamir"}],
                     "labels": (body.get("labels") or "").split(",") if body.get("labels") else [],
                     "confidential": body.get("confidential", False),
@@ -356,7 +356,7 @@ class FakeHttpClient:
                     "id": "deadbeef" * 5,
                     "short_id": "deadbee",
                     "title": (json or {}).get("commit_message"),
-                    "author_name": "Oren Goldstein",
+                    "author_name": "USER",
                     "created_at": "2026-09-29T12:00:00Z",
                     "web_url": "https://gitlab.example.com/group/project/-/commit/deadbee",
                 }
@@ -385,7 +385,7 @@ def test_health_uses_user_endpoint() -> None:
     health = client.health()
 
     assert health["status"] == "ok"
-    assert health["user"]["username"] == "ogoldste"
+    assert health["user"]["username"] == "USER"
     assert health["default_project"] == "group/project"
     assert health["write_enabled"] is False
 
@@ -856,7 +856,7 @@ def test_list_branches_sorts_by_commit_date() -> None:
 
 def test_list_branches_filters_by_author() -> None:
     client = make_client()
-    result = client.list_branches(author="ogoldste")
+    result = client.list_branches(author="USER")
 
     assert [branch["name"] for branch in result] == ["feature/bmc-boot"]
 
@@ -942,23 +942,23 @@ def test_create_issue_rejects_unknown_assignee() -> None:
 
 def test_create_branch_uses_explicit_name_and_ref() -> None:
     client = make_client(allow_write=True)
-    result = client.create_branch("group/project", branch="oren/topic", ref="master")
+    result = client.create_branch("group/project", branch="USER/topic", ref="master")
 
-    assert result["name"] == "oren/topic"
+    assert result["name"] == "USER/topic"
     assert result["ref"] == "master"
 
     method, path, _params, _headers, json_body = client._client.calls[-1]
     assert (method, path) == ("POST", f"{PROJECT}/repository/branches")
-    assert json_body == {"branch": "oren/topic", "ref": "master"}
+    assert json_body == {"branch": "USER/topic", "ref": "master"}
 
 
 def test_create_branch_defaults_ref_to_project_default() -> None:
     client = make_client(allow_write=True)
-    result = client.create_branch("group/project", branch="oren/topic")
+    result = client.create_branch("group/project", branch="USER/topic")
 
     assert result["ref"] == "main"
     _method, _path, _params, _headers, json_body = client._client.calls[-1]
-    assert json_body == {"branch": "oren/topic", "ref": "main"}
+    assert json_body == {"branch": "USER/topic", "ref": "main"}
 
 
 def test_create_branch_derives_name_from_issue() -> None:

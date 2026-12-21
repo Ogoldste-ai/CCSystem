@@ -37,7 +37,7 @@ def build_server() -> FastMCP:
         commit author name/email and `name_contains` matches the branch name;
         both accept comma-separated aliases and are OR-ed together. Because tip
         commit authorship is unreliable when someone else pushed the last merge,
-        pass both, e.g. author="ogoldste", name_contains="oren/".
+        pass both, e.g. author="USER", name_contains="USER/".
         """
         return client.list_branches(
             project=project,

@@ -435,8 +435,8 @@ def build_server(config: OutlookConfig | None = None, client: OutlookClient | No
         with - searching mail folders for them will find nothing, because
         there is nothing there yet.
 
-        The GAL matches on display name rather than alias, so "eran.raz" is
-        tried as "Eran Raz" too; `matched` reports which spelling actually hit.
+        The GAL matches on display name rather than alias, so "user.epsilon" is
+        tried as "User Epsilon" too; `matched` reports which spelling actually hit.
         Set `include_gal=False` to stay inside your own saved contacts.
         """
         if not query.strip():

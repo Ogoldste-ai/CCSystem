@@ -147,3 +147,5 @@ Compare the returned remote SHA with `verified_tip`.
 - On failure, cancellation, or uncertain verification, stop and report what
   was committed and what remains staged or unstaged. Do not push a partial
   batch or automatically retry, reset, amend, rebase, or force-push.
+- To open or verify a GitLab merge request for the pushed branch, continue
+  with `shared_git_merge_request`.

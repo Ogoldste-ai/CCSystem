@@ -40,10 +40,13 @@ the user explicitly asks you to notify someone.
    Do not include existing unrelated edits or staged work. If the fix cannot be
    isolated safely, report the blocker instead of committing it.
 5. Reply in the original thread with `reply_to_merge_request_discussion`.
-   For each fix, say what changed and include the verified commit SHA. Link it
-   if it is already remote; otherwise label it as a local, unpushed commit.
-   If no code changed, answer without a SHA. Do not push or resolve threads
-   unless separately authorized.
+   **If a comment led to a new fix commit, include its verified SHA in the
+   reply to that comment.** Briefly say what changed and cite each fix commit
+   if there are several. If one commit addresses multiple threads, include its
+   SHA in every affected thread's reply. Link the SHA to the GitLab commit if
+   it is already published; otherwise use `Local, unpushed commit: <SHA>`.
+   If no fix commit was made, answer without a SHA. Do not push or resolve
+   threads unless separately authorized.
 
 ## Comment style: humans read this
 

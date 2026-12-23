@@ -42,8 +42,8 @@ the user explicitly asks you to notify someone.
 5. Reply in the original thread with `reply_to_merge_request_discussion`.
    **If a comment led to a new fix commit, include its verified SHA in the
    reply to that comment.** Briefly say what changed and cite each fix commit
-   if there are several. If one commit addresses multiple threads, include its
-   SHA in every affected thread's reply. Link the SHA to the GitLab commit if
+   if there are several. If one commit addresses multiple threads, include its full
+   SHA in every affected thread's reply. Link the full SHA to the GitLab commit if
    it is already published; otherwise use `Local, unpushed commit: <SHA>`.
    If no fix commit was made, answer without a SHA. Do not push or resolve
    threads unless separately authorized.

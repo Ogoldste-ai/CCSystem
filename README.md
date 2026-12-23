@@ -12,6 +12,10 @@ repo so it can be versioned independently.
                     weekly-mail/  (weekly WW status mail drafter)
                     hebrew-pdf-text-edit/  (edit text inside Hebrew PDFs)
                     Shared_Anthropics_code_simplifier/  (simplify recently modified code)
+                    shared-skill-*/  local-skill-marketplace-update/
+                    local-clearing-bmc-module-artifacts/  (former plugins)
+                    superpowers/  (local copy of obra/superpowers v7.0.1, MIT)
+.github/hooks/    Repo hooks (superpowers session-start bootstrap)
 .github/agents/   (reserved) custom agent definitions
 ec_accurev_git/   git submodule → firmware repo (added separately)
 build_src/        git submodule → Tavor Veloce build sources

@@ -8,8 +8,12 @@ description: Use when a user needs a new GitLab issue, its branch checked out lo
 ## Purpose
 
 Set up work from a short description. Start the issue branch from the
-selected base and open a merge request linked to the issue. This
-workflow does not commit, push, or merge.
+selected base and open a merge request linked to the issue. Setup alone
+does not commit, push, or merge. When the same request also asks for
+implementation on the new branch, finish and build that work, then invoke
+`shared_git_push_flow` in the issue checkout only, with the new branch as
+the destination. That request authorizes its commits and push. Never merge,
+and never commit a parent repository's submodule pointer as part of it.
 
 Trigger phrase: "local-create-new-branch-issue"
 

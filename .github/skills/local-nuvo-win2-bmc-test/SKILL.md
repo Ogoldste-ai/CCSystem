@@ -44,12 +44,22 @@ Do not ask for run confirmation and do not add extra flags.
    ```bash
    logs=$(mktemp -d) || exit 1
    rc=0
-   ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
+   ssh -tt -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
      -o ServerAliveInterval=15 -o ServerAliveCountMax=2 nuvo-win2 -- \
-     "powershell.exe -NoProfile -NonInteractive -Command \"Set-Location -LiteralPath 'REMOTE_REPO\BMC\Modules\BMC_template\host' -ErrorAction Stop; .\Debug\host.exe -start_index N -end_index N; exit \$LASTEXITCODE\"" \
+     "powershell.exe -NoProfile -NonInteractive -Command \"Set-Location -LiteralPath 'REMOTE_REPO\BMC\Modules\BMC_template\host' -ErrorAction Stop; .\Debug\host.exe -start_index N -end_index N; \$rc = \$LASTEXITCODE; 'HOST_EXIT=' + \$rc; exit \$rc\"" \
      >"$logs/test.stdout.txt" 2>"$logs/test.stderr.txt" || rc=$?
    printf 'SSH exit=%s; logs=%s\n' "$rc" "$logs"
+   grep -a -o 'HOST_EXIT=[0-9-]*' "$logs/test.stdout.txt" || echo 'HOST_EXIT missing'
    ```
+
+   Keep `-tt` here. Without a terminal, the Windows OpenSSH client that
+   host.exe starts for Veloce (`-veloce`) work drops its piped input and
+   does not exit after remote output. The test then fails with "AVB
+   availability unknown". With `-tt`, nuvo-win2 returns SSH exit 0 whatever
+   host.exe returned, so take the remote exit code from the `HOST_EXIT=`
+   line; a missing line means it is unknown. Remote stderr and terminal
+   escape sequences arrive in `test.stdout.txt`; `test.stderr.txt` holds only
+   local SSH messages.
 
    Replace `REMOTE_REPO`, `BMC_template` and `N`. Flags take a **single
    dash**; `--start_index` is rejected. `-start_index 0` would run all
@@ -60,9 +70,10 @@ Do not ask for run confirmation and do not add extra flags.
    remote `BMC\Modules\<Module>\host\Logs\**` newer than the recorded
    start (the clean does not delete older logs there). Read the `sum\*.csv`
    result row and the end of the run log. Report the test's pass/fail
-   verdict from those logs, the remote exit code, and the log paths.
+   verdict from those logs, the `HOST_EXIT` code, and the log paths.
    Exit code 0 alone is not a pass. If no fresh log exists, say so; never
-   fall back to an older log.
+   fall back to an older log. `-start_index` skips tests registered as
+   manual and still prints `P A S S`; report `Skipped Test#N` as SKIPPED.
 
 Do not clean other modules, add flags, kill remote processes, or rerun on
 failure without being asked.

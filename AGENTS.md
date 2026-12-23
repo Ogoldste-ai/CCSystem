@@ -49,6 +49,14 @@ repo that matches its purpose:
                       local_tavor_veloce_active-emulation/  (choose build and emu_* directory)
                       local_tavor_veloce_source-environment/  (prepare a persistent tmux/CSH shell)
                       local_tavor_veloce_run-emulation/  (choose straps; launch once to VSIM CLI)
+                    local-clearing-bmc-module-artifacts/  (clean one BMC module without rebuilding)
+                    shared-skill-*/  local-skill-marketplace-update/
+                                     (SSH, pdftomd RAG, spec grounding, skill/rule
+                                      authoring, marketplace sync; ex-plugins)
+                    superpowers/  (local copy of obra/superpowers v7.0.1, MIT;
+                                   brainstorming, TDD, debugging, plans, reviews)
+.github/hooks/    Repo hooks; superpowers.json injects using-superpowers at
+                  session start (replaces the superpowers plugin hook)
 .github/agents/   Custom agent definitions, including the ilabu21 RAG
                   operator (must live under .github/ for the Copilot CLI
                   to recognize them)
@@ -65,6 +73,9 @@ changes.
   Resolve the current clone with `HOME_REPO` and `HOME_EC_ACCUREV_GIT_REPO`;
   use `NUVO_WIN2_EC_ACCUREV_GIT_REPO` only for `nuvo-win2`. These are path
   patterns, not directories to pass directly to commands.
+- **No installed plugins:** this machine uses local skills only. Edit skills in
+  `.github\skills\` directly; do not `copilot plugin install` them back. The
+  marketplace stays a publish target only when the user asks for promotion.
 - **Adding a new skill / agent / MCP server**: build and iterate under
   `.github/skills/` or `.github/agents/` in CCSystem first. Don't add new,
   unproven items directly to `copilot-marketplace`.

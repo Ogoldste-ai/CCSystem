@@ -43,8 +43,10 @@ the user explicitly asks you to notify someone.
    **If a comment led to a new fix commit, include its verified SHA in the
    reply to that comment.** Briefly say what changed and cite each fix commit
    if there are several. If one commit addresses multiple threads, include its full
-   SHA in every affected thread's reply. Link the full SHA to the GitLab commit if
-   it is already published; otherwise use `Local, unpushed commit: <SHA>`.
+   SHA in every affected thread's reply. If it is already published, link it to
+   the MR's commit-specific diff as
+   `[<full SHA>](<MR web_url>/diffs?commit_id=<full SHA>)`, using the actual
+   MR URL and full SHA. Otherwise use `Local, unpushed commit: <SHA>`.
    If no fix commit was made, answer without a SHA. Do not push or resolve
    threads unless separately authorized.
 
